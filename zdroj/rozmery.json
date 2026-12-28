@@ -1,0 +1,260 @@
+{
+"obklad-fasada-drevo": {
+"w": 1200,
+"h": 1196,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"dlazba-polygonalni-detail": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"ohniste-v-zahrade": {
+"w": 2016,
+"h": 1512,
+"sizes": [
+480,
+800,
+1200,
+1600,
+2000
+]
+},
+"krb-interier-vysoky": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"plot-sloupky-drevena-vypln": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"schody-terasovite": {
+"w": 1200,
+"h": 1693,
+"sizes": [
+480,
+640,
+800,
+1200
+]
+},
+"obklad-textura-zlata": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"virivka-kamenna-terasa": {
+"w": 1536,
+"h": 2048,
+"sizes": [
+480,
+640,
+800,
+1200,
+1536
+]
+},
+"zidka-se-schody-zahrada": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+640,
+800,
+1200
+]
+},
+"plot-kamenny-s-brankou": {
+"w": 1200,
+"h": 592,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"dlazba-polygonalni-terasa": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"obklad-detail-vrstveni": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"dlazba-piskovec-u-domu": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"dlazba-chodnik-zidka": {
+"w": 1448,
+"h": 2133,
+"sizes": [
+480,
+800,
+1200,
+1448
+]
+},
+"zidka-obklad-podezdivky": {
+"w": 1600,
+"h": 2133,
+"sizes": [
+480,
+800,
+1200,
+1600
+]
+},
+"obklad-schodiste": {
+"w": 1600,
+"h": 2133,
+"sizes": [
+480,
+800,
+1200,
+1600
+]
+},
+"krb-obklad": {
+"w": 1600,
+"h": 2133,
+"sizes": [
+480,
+800,
+1200,
+1600
+]
+},
+"zahrada-schody-gabiony": {
+"w": 1280,
+"h": 1707,
+"sizes": [
+480,
+800,
+1280
+]
+},
+"dlazba-terasa-drevnik": {
+"w": 936,
+"h": 1307,
+"sizes": [
+480,
+936
+]
+},
+"vyvysene-zahony-2": {
+"w": 1600,
+"h": 2133,
+"sizes": [
+480,
+800,
+1200,
+1600
+]
+},
+"obklad-naroz-detail": {
+"w": 1200,
+"h": 1600,
+"sizes": [
+480,
+800,
+1200
+]
+},
+"obklad-textura": {
+"w": 1536,
+"h": 2048,
+"sizes": [
+480,
+800,
+1200,
+1536
+]
+},
+"dlazba-sachovnice": {
+"w": 1600,
+"h": 2133,
+"sizes": [
+480,
+800,
+1200,
+1600
+]
+},
+"dlazba-pred-domem": {
+"w": 1600,
+"h": 2133,
+"sizes": [
+480,
+800,
+1200,
+1600
+]
+},
+"zahony-stavba": {
+"w": 1536,
+"h": 2048,
+"sizes": [
+480,
+800,
+1200,
+1536
+]
+},
+"uvod": {
+"w": 1448,
+"h": 939,
+"sizes": [
+480,
+800,
+1200,
+1448
+]
+},
+"uvod-m": {
+"w": 1184,
+"h": 1834,
+"sizes": [
+480,
+800,
+1184
+]
+}
+}
