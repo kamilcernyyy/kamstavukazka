@@ -25,7 +25,7 @@
   nav.addEventListener('focusin', function () { nav.classList.remove('up'); });
 
   /* rychlé akce: jen tam, kde na obrazovce není jiné tlačítko pro kontakt */
-  var quick = [$('#dock'), $('#float')], seen = new Set(), zones = $$('.hero .cta, .split .cta, .e4 .cta, .wat .cta, .end, .art aside .cta');
+  var quick = [$('#dock'), $('#float')], seen = new Set(), zones = $$('.hero .cta, .split .cta, .e4 .cta, .wat .cta, .end, .art aside .cta, .big');
   function upd() { quick.forEach(function (q) { q.classList.toggle('hid', seen.size > 0); }); }
   if ('IntersectionObserver' in window) {
     quick.forEach(function (q) { q.classList.add('hid'); });
@@ -93,12 +93,39 @@
     box.addEventListener('touchend', function (e) { if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - y0) * 1.5) show(at + (dx < 0 ? 1 : -1)); x0 = null; });
   }
 
+  /* otevření skály: puklina, trhnutí, obě půlky se rozestoupí. Jednou za návštěvu, nadpis je čitelný celou dobu. */
+  function skala(foto, sk) {
+    sk.style.animation = 'none'; try { sessionStorage.setItem('skala', '1'); } catch (e) { }
+    var l = $('.pul.l', sk), p = $('.pul.p', sk), go = false, cara = $('.prask', sk), vl = $('.pul.l svg', sk), vp = $('.pul.p svg', sk);
+    gsap.set(cara, { clipPath: 'inset(0% 0% 100% 0%)' }); gsap.set(vl, { clipPath: 'inset(0% 0% 0% 62%)' }); gsap.set(vp, { clipPath: 'inset(0% 62% 0% 0%)' }); gsap.set(foto, { scale: 1.16 });
+    function otevri() {
+      if (go) return; go = true;
+      gsap.timeline({ delay: .25, onComplete: function () { sk.remove(); root.classList.add('otevreno'); } })
+        .to(cara, { clipPath: 'inset(0% 0% 0% 0%)', duration: .5, ease: 'power2.in' }, 0)
+        .to([vl, vp], { clipPath: 'inset(0% 0% 0% 0%)', duration: .4, ease: 'power2.out' }, .24)
+        .add(function () { sk.classList.add('puklo'); }, .52)
+        .to(l, { xPercent: -.45, rotation: -.12, duration: .1, ease: 'power4.out' }, .52).to(p, { xPercent: .45, rotation: .1, duration: .1, ease: 'power4.out' }, .52)
+        .to(cara, { autoAlpha: 0, duration: .12 }, .54)
+        .to(l, { xPercent: -66, yPercent: 2, rotation: -1.6, duration: 1.25, ease: 'power3.inOut' }, .74).to(p, { xPercent: 66, yPercent: -2, rotation: 1.4, duration: 1.25, ease: 'power3.inOut' }, .74)
+        .to(foto, { scale: 1, duration: 2, ease: 'power3.out' }, .8);
+    }
+    setTimeout(otevri, 1400); (foto.decode ? foto.decode() : Promise.resolve()).then(otevri, otevri);
+  }
+
+  /* slunce a vytesaný nápis: až když se návštěvník pohne, ať nebrzdí první načtení */
+  if (!calm && window.gsap && !(navigator.connection && navigator.connection.saveData)) {
+    var ev = ['scroll', 'pointermove', 'touchstart', 'keydown'], svit = function () {
+      ev.forEach(function (n) { removeEventListener(n, svit); }); var j = d.createElement('script'); j.src = '/assets/@@SLUNCE@@'; d.head.appendChild(j);
+    }; ev.forEach(function (n) { addEventListener(n, svit, { passive: true }); });
+  }
+
   /* pohyb: okna se odkrývají jako vytesaná, linky se rýsují. Text se nikdy neschovává. */
   if (!calm && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    var hero = $('[data-par]');
+    var hero = $('[data-par]'), sk = $('.skala');
     if (hero) {
-      gsap.fromTo(hero, { scale: 1.07 }, { scale: 1, duration: 1.8, ease: 'power3.out' });
+      if (sk && !root.classList.contains('otevreno')) skala(hero, sk);
+      else gsap.fromTo(hero, { scale: 1.07 }, { scale: 1, duration: 1.8, ease: 'power3.out' });
       gsap.to(hero, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: hero.closest('.hero'), start: 'top top', end: 'bottom top', scrub: true } });
     }
     var below = function (e) { return e.getBoundingClientRect().top > innerHeight * .92; };

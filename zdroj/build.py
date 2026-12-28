@@ -2,7 +2,7 @@
 """Kamstav – generátor webu. Spuštění: python3 zdroj/build.py  (přepíše stránky v kořeni repozitáře)
 
 Texty: obsah.json · vzhled: styl.css · chování: web.js · adresa webu: konstanta B níže."""
-import io, os, re, json, hashlib, datetime, urllib.parse, sys
+import io, os, re, json, hashlib, base64, random, datetime, urllib.parse, sys
 import segno
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -205,7 +205,8 @@ def page(path, title, desc, body, ld=(), preload="", wtext=None, article=False, 
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-zaklad.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-cz.woff2" crossorigin>
 {preload}<style>{CSS}</style>
-<noscript><style>.fil,.cn>div,.mbtn{{display:none!important}}</style></noscript>
+{f"<script>{START}</script>" if path == "/" else ""}
+<noscript><style>.fil,.cn>div,.mbtn,.skala{{display:none!important}}</style></noscript>
 <script src="/assets/gsap.min.js" defer></script>
 <script src="/assets/ScrollTrigger.min.js" defer></script>
 <script src="/assets/{JSF}" defer></script>
@@ -232,6 +233,35 @@ def preload(slug, sizes, msrc=None):
 def crumb(items):
     return '<nav class="crumb" aria-label="Drobečková navigace"><ol>' + "".join(
         f'<li><a href="{h}">{n}</a></li>' if h else f'<li aria-current="page">{esc(n)}</li>' for h, n in items) + "</ol></nav>"
+
+
+# ------------------------------------------------------------------ puklina ve skále (úvod)
+def skala():
+    r = random.Random(41)
+    pts = [(58.0, -1.0), (54.5, 24.0), (49.0, 47.0), (50.5, 71.0), (43.0, 101.0)]
+    for amp in (5.2, 3.0, 1.5, .8):
+        o = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            t = r.uniform(.36, .64)
+            o += [(a[0] + (b[0] - a[0]) * t + r.uniform(-amp, amp), a[1] + (b[1] - a[1]) * t + r.uniform(-amp, amp) * .35), b]
+        pts = o
+    off, w = [], 9.0
+    for i, _ in enumerate(pts):
+        w = min(24, max(3, w + r.uniform(-8, 8))); off.append(max(1.5, w + (r.uniform(-7, 7) if i % 2 else 0)))
+    f = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
+    line = lambda sg: ",".join(f"{f(x)}% {f(y)}%" if not sg else f"calc({f(x)}% {'-' if sg < 0 else '+'} {f(o * (1 if sg < 0 else .7))}px*var(--h)) {f(y)}%" for (x, y), o in zip(pts, off))
+    half = lambda side, sg: "polygon(" + ("-5% -5%," if side == "l" else "105% -5%,") + line(sg) + (",-5% 105%)" if side == "l" else ",105% 105%)")
+    def vetev(i, sm, n):
+        x, y = pts[i]; d = f"M{f(x)} {f(y)}"; vx, vy = sm
+        for _ in range(n):
+            x += vx * r.uniform(.6, 1.4); y += vy * r.uniform(-.4, 1.7); d += f"L{f(x)} {f(y)}"
+        return f'<path d="{d}"/>'
+    n = len(pts); d = "M" + "L".join(f"{f(x)} {f(y)}" for x, y in pts)
+    sv = lambda c, x: f'<svg{c} viewBox="0 0 100 100" preserveAspectRatio="none">{x}</svg>'
+    pul = lambda side, sg, v: f'<div class="pul {side}"><i style="clip-path:{half(side, 0)}"></i><b style="clip-path:{half(side, sg)}"></b>{sv("", v)}</div>'
+    return ('<div class="skala" aria-hidden="true">' + pul("l", -1, vetev(n // 4, (-1.7, 1.2), 7) + vetev(n * 5 // 8, (-1.4, 1.6), 6))
+            + pul("p", 1, vetev(n * 2 // 5, (1.9, 1.0), 8) + vetev(n * 3 // 4, (1.3, 1.5), 5))
+            + sv(' class="prask"', f'<path class="s" d="{d}"/><path class="z" d="{d}"/>') + "</div>")
 
 
 # ------------------------------------------------------------------ úvodní stránka
@@ -267,7 +297,7 @@ def home():
     fq = [next(q for q in FAQ if q["q"] == p) for p in pick]
     hs = "(max-width:760px) 100vw, calc(100vw - 44px)"
     body = f'''
-<div class="hero win" id="uvod">{pic("uvod", hs, alt="Kamenný chodník, schody a suchá zídka před domem", eager=True, msrc="uvod-m", par=True)}
+<div class="hero win" id="uvod">{pic("uvod", hs, alt="Kamenný chodník, schody a suchá zídka před domem", eager=True, msrc="uvod-m", par=True)}{skala()}
 <div class="hin c"><h1>Kámen, který vydrží.</h1><p>Stavíme zídky, schody, dlažby a obklady z přírodního kamene. V Olomouckém kraji, na Moravě i po celé republice.</p>
 <div class="cta mid"><a class="btn blue" href="/fotogalerie/">Prohlédnout práce{ARR}</a><a class="btn ghost" href="tel:{TEL}">{TEL_I}<span>Zavolat<span class="num"> 608 970 720</span></span></a></div></div></div>
 
@@ -398,8 +428,9 @@ def write(p, s):
     io.open(f, "w", encoding="utf-8", newline="\n").write(s)
 
 
-def asset(name, ext):
+def asset(name, ext, sub=None):
     s = io.open(f"{HERE}/{name}.{ext}", encoding="utf-8").read()
+    for k, v in (sub or {}).items(): s = s.replace(k, v)
     if ext == "css":
         s = re.sub(r"/\*.*?\*/", "", s, flags=re.S); s = re.sub(r"\s*\n\s*", "", s); s = re.sub(r"\s*([{};,>])\s*", r"\1", s)
     if ext == "css": return s
@@ -411,7 +442,14 @@ def asset(name, ext):
     return fn
 
 
-CSS, JSF = asset("styl", "css"), asset("web", "js")
+CSS, JSF = asset("styl", "css"), asset("web", "js", {"@@SLUNCE@@": asset("slunce", "js")})
+# rozhodne ještě před vykreslením, jestli se má skála otevřít (jen první příchod); v CSP je povolený přesně tenhle skript
+START = ("(function(r){try{if(!sessionStorage.getItem('skala')&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}"
+         "r.classList.add('otevreno')})(document.documentElement)")
+_h = "'sha256-" + base64.b64encode(hashlib.sha256(START.encode()).digest()).decode() + "'"
+for _f in ("vercel.json", ".htaccess"):
+    _s = io.open(f"{ROOT}/{_f}", encoding="utf-8").read()
+    io.open(f"{ROOT}/{_f}", "w", encoding="utf-8", newline="\n").write(re.sub(r"script-src 'self'(?: 'sha256-[^']+')?", "script-src 'self' " + _h, _s))
 PAGES = [("/", home())] + [("/%s/" % s["slug"], service(s)) for s in SERVICES] + [("/fotogalerie/", gallery())] + [("/pruvodce/%s/" % g["slug"], guide(g)) for g in GUIDES]
 for p, h in PAGES: write(p.strip("/") + "/index.html" if p != "/" else "index.html", h)
 write("404.html", e404())
