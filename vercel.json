@@ -51,7 +51,7 @@
       ]
     },
     {
-      "source": "/assets/(bridlice|modra|relief)(.*)",
+      "source": "/assets/(bridlice|modra|kamen)(.*)",
       "headers": [
         {
           "key": "Cache-Control",

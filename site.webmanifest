@@ -3,8 +3,8 @@
  "short_name": "Kamstav",
  "start_url": "/",
  "display": "browser",
- "background_color": "#0c1733",
- "theme_color": "#0c1733",
+ "background_color": "#0a1430",
+ "theme_color": "#0a1430",
  "lang": "cs",
  "icons": [
   {

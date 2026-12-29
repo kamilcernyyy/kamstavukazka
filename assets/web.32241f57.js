@@ -73,7 +73,7 @@
   if ($('.kam') && window.gsap) { var kam = function () { setTimeout(function () { pridej('/assets/kamera.b5d51eda.js'); }, 60); }; if (d.readyState === 'complete') kam(); else addEventListener('load', kam); }
   if (!calm && window.gsap && !(navigator.connection && navigator.connection.saveData)) {
     var ev = ['scroll', 'pointermove', 'touchstart', 'keydown'], svit = function () {
-      ev.forEach(function (n) { removeEventListener(n, svit); }); if (d._svit) return; d._svit = 1; pridej('/assets/slunce.f1206c69.js');
+      ev.forEach(function (n) { removeEventListener(n, svit); }); if (d._svit) return; d._svit = 1; pridej('/assets/slunce.4efe8b2b.js');
     }; ev.forEach(function (n) { addEventListener(n, svit, { passive: true }); });
   }
 

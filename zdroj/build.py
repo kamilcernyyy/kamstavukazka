@@ -186,7 +186,7 @@ def page(path, title, desc, body, ld=(), preload="", wtext=None, article=False, 
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {canon}
-<meta name="theme-color" content="#0c1733">
+<meta name="theme-color" content="#0a1430">
 <meta property="og:type" content="{"article" if article else "website"}">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:site_name" content="Kamstav – Kamenné stavby Hošek">
@@ -460,7 +460,7 @@ imgs = "".join(f"<image:image><image:loc>{B}/foto/{p}-{VELKA(p)}.webp</image:loc
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
       + "\n".join(f"<url><loc>{B}{p}</loc><lastmod>{TODAY}</lastmod>{imgs if p == '/fotogalerie/' else ''}</url>" for p, _ in PAGES) + "\n</urlset>\n")
 write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % B)
-write("site.webmanifest", json.dumps({"name": "Kamstav – Kamenné stavby Hošek", "short_name": "Kamstav", "start_url": "/", "display": "browser", "background_color": "#0c1733", "theme_color": "#0c1733", "lang": "cs",
+write("site.webmanifest", json.dumps({"name": "Kamstav – Kamenné stavby Hošek", "short_name": "Kamstav", "start_url": "/", "display": "browser", "background_color": "#0a1430", "theme_color": "#0a1430", "lang": "cs",
       "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=1) + "\n")
 L = ["# Kamstav – Kamenné stavby Hošek", "", "> Kamenické a stavební práce z přírodního kamene: zdivo, obklady, dlažby, schody, ploty, zídky a terénní úpravy.",
      f"> Jiří Hošek, Hynkov 3, 783 33 Příkazy (u Olomouce), IČO {ICO}. Telefon a WhatsApp {PHONE}, e-mail {EMAIL}.",
