@@ -11,9 +11,11 @@
 - [Schody](https://kamstavukazka.vercel.app/kamenne-schody/): Kamenné schody do zahrady i ke vchodu, napojené na zídky a chodníky tak, aby působily jako jeden kus.
 - [Ploty a zídky](https://kamstavukazka.vercel.app/ploty-a-zidky/): Stavíme ploty zděné i z gabionů, suché zídky a kamenné sloupky s výplní. Ohraničí pozemek a zároveň ho zkrášlí.
 - [Terénní úpravy](https://kamstavukazka.vercel.app/terenni-upravy/): Upravíme terén kolem domu – svahy, zpevněné plochy i zahradní stavby, jako jsou vyvýšené záhony.
+- [Pergoly a dřevěné terasy](https://kamstavukazka.vercel.app/pergoly-a-terasy/): Dřevěné terasy, pergoly a altány, které navážou na dům, bazén nebo kamennou zídku.
+- [Studny, ohniště a krby](https://kamstavukazka.vercel.app/studny-ohniste-krby/): Kamenné studny, kruhová ohniště se sezením, venkovní krby a obklady krbů v domě.
 
 ## Realizace a průvodci
-- [Realizace](https://kamstavukazka.vercel.app/fotogalerie/): 24 fotografií prací
+- [Realizace](https://kamstavukazka.vercel.app/fotogalerie/): 63 fotografií prací
 - [Suchá zídka, nebo zděná?](https://kamstavukazka.vercel.app/pruvodce/sucha-nebo-zdena-zidka/): Suchá zídka se skládá bez malty, propouští vodu a hodí se do zahrady na nižší zídky, záhony a terasování svahu. Zděná zídka je spojená maltou na betonovém základu, je pevnější, unese větší zatížení a hodí se k domu, na ploty, podezdívky a vyšší opěrné zdi.
 - [Jak vybrat kámen na obklad](https://kamstavukazka.vercel.app/pruvodce/jak-vybrat-kamen-na-obklad/): Na venkovní obklad volte mrazuvzdorný kámen s nízkou nasákavostí – například žulu, rulu nebo odolné druhy pískovce a vápence. V interiéru můžete vybírat hlavně podle vzhledu. O výsledku dále rozhoduje formát kamene (lomový, štípaný, řezaný) a způsob kladení – se spárou, nebo bez ní.
 

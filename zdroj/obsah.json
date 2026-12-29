@@ -254,6 +254,90 @@
      "a": "Cena závisí na druhu kamene, rozsahu práce a přístupu na místo, proto každou zakázku naceňujeme na míru. Nacenění je zdarma – stačí zavolat nebo poslat fotky místa přes WhatsApp."
     }
    ]
+  },
+  "pergoly-a-terasy": {
+   "h1": [
+    "Pergoly",
+    "a dřevěné terasy"
+   ],
+   "metaTitle": "Pergoly, altány a dřevěné terasy | Kamstav Olomoucko",
+   "metaDesc": "Dřevěné terasy u domu i kolem bazénu, pergoly a altány v kombinaci s kamennou zídkou nebo dlažbou. Kamstav, Hynkov u Olomouce. Nacenění zdarma.",
+   "lead": "Dřevo ke kameni patří. Stavíme terasy, pergoly a altány, které navážou na dům, bazén nebo kamennou zídku.",
+   "hero": "pergola-terasa",
+   "points": [
+    {
+     "t": "Dřevěné terasy",
+     "d": "Prkenná podlaha na vyrovnaném roštu, u domu i na místech, kde je terén z kopce."
+    },
+    {
+     "t": "Terasy kolem bazénu",
+     "d": "Prkna přiřezaná podle tvaru bazénu, lem může doplnit kamenná dlažba."
+    },
+    {
+     "t": "Pergoly a altány",
+     "d": "Dřevěné konstrukce na posezení, opřené o dům i samostatně stojící."
+    },
+    {
+     "t": "Dřevo s kamenem",
+     "d": "Altán může navázat na opěrnou zídku, kamennou podlahu nebo venkovní krb. Všechno uděláme jako jeden celek."
+    }
+   ],
+   "faq": [
+    {
+     "q": "Uděláte terasu i s kamennou zídkou kolem?",
+     "a": "Ano. Terasu, zídku, schody i dlažbu umíme postavit jako jednu zakázku, takže na sebe všechno naváže."
+    },
+    {
+     "q": "Postavíte terasu i ve svahu?",
+     "a": "Ano. Svah se vyrovná opěrnou zídkou nebo nosným roštem. Pošlete fotku místa a poradíme, co se hodí."
+    },
+    {
+     "q": "Kolik stojí dřevěná terasa nebo pergola?",
+     "a": "Cena závisí na materiálu, rozsahu práce a přístupu na místo, proto každou zakázku naceňujeme na míru. Nacenění je zdarma, stačí zavolat nebo poslat fotky místa přes WhatsApp."
+    }
+   ]
+  },
+  "studny-ohniste-krby": {
+   "h1": [
+    "Studny, ohniště",
+    "a krby"
+   ],
+   "metaTitle": "Kamenné studny, ohniště a venkovní krby | Kamstav Olomoucko",
+   "metaDesc": "Obezdívky studní z přírodního kamene, kruhová ohniště se sezením, venkovní krby a obklady krbů v interiéru. Kamstav, Hynkov u Olomouce.",
+   "lead": "Místa, kolem kterých se v domě i na zahradě schází rodina. Stavíme je z přírodního kamene a každé je jiné.",
+   "hero": "studna",
+   "points": [
+    {
+     "t": "Kamenné studny",
+     "d": "Obezdívka z přírodního kamene s krycími deskami nahoře. Kámen vyskládáme i uvnitř studny."
+    },
+    {
+     "t": "Ohniště se sezením",
+     "d": "Kruhová zídka, na které se dá sedět, uprostřed místo pro oheň nebo ohňovou mísu."
+    },
+    {
+     "t": "Venkovní krby",
+     "d": "Krb s kamennou deskou a místem na dřevo, na terase i v altánu."
+    },
+    {
+     "t": "Krby v domě",
+     "d": "Obklad krbu z přírodního kamene, od nízké podezdívky až ke stropu."
+    }
+   ],
+   "faq": [
+    {
+     "q": "Děláte krby i uvnitř domu?",
+     "a": "Ano. Obkládáme krby v interiéru a stavíme krby venkovní, na terase nebo v altánu."
+    },
+    {
+     "q": "Dá se ohniště spojit s posezením?",
+     "a": "Ano. Kruhová zídka kolem ohniště slouží rovnou k sezení. Pošlete fotku místa a rozměry, navrhneme velikost."
+    },
+    {
+     "q": "Kolik stojí kamenná studna, ohniště nebo krb?",
+     "a": "Cena závisí na materiálu, rozsahu práce a přístupu na místo, proto každou zakázku naceňujeme na míru. Nacenění je zdarma, stačí zavolat nebo poslat fotky místa přes WhatsApp."
+    }
+   ]
   }
  },
  "SERVICES": [
@@ -304,6 +388,22 @@
    "tags": "Zahrady · svahy · vyvýšené záhony",
    "text": "Upravíme terén kolem domu – svahy, zpevněné plochy i zahradní stavby, jako jsou vyvýšené záhony.",
    "photo": "vyvysene-zahony-2"
+  },
+  {
+   "slug": "pergoly-a-terasy",
+   "cat": "drevo",
+   "title": "Pergoly a dřevěné terasy",
+   "tags": "Terasy · pergoly · altány",
+   "text": "Dřevěné terasy, pergoly a altány, které navážou na dům, bazén nebo kamennou zídku.",
+   "photo": "pergola-terasa"
+  },
+  {
+   "slug": "studny-ohniste-krby",
+   "cat": "studny",
+   "title": "Studny, ohniště a krby",
+   "tags": "Studny · ohniště · venkovní i vnitřní krby",
+   "text": "Kamenné studny, kruhová ohniště se sezením, venkovní krby a obklady krbů v domě.",
+   "photo": "studna"
   }
  ],
  "STEPS": [
@@ -868,20 +968,15 @@
   "ohniste-v-zahrade": {
    "title": "Kamenné ohniště v zahradě",
    "tags": [
+    "krby",
     "zahrady"
    ]
   },
   "krb-interier-vysoky": {
    "title": "Kamenný obklad krbu v interiéru",
    "tags": [
-    "obklady",
-    "interier"
-   ]
-  },
-  "plot-sloupky-drevena-vypln": {
-   "title": "Kamenné sloupky s dřevěnou výplní",
-   "tags": [
-    "zidky"
+    "krby",
+    "obklady"
    ]
   },
   "schody-terasovite": {
@@ -901,7 +996,8 @@
    "title": "Kamenná terasa s vířivkou",
    "tags": [
     "zahrady",
-    "schody"
+    "schody",
+    "zidky"
    ]
   },
   "zidka-se-schody-zahrada": {
@@ -915,7 +1011,7 @@
   "plot-kamenny-s-brankou": {
    "title": "Kamenný plot s brankou",
    "tags": [
-    "zidky"
+    "ploty"
    ]
   },
   "dlazba-polygonalni-terasa": {
@@ -961,15 +1057,15 @@
   "krb-obklad": {
    "title": "Kamenný obklad krbu",
    "tags": [
-    "obklady",
-    "interier"
+    "krby",
+    "obklady"
    ]
   },
   "zahrada-schody-gabiony": {
    "title": "Zahradní schody a gabionový plot",
    "tags": [
     "schody",
-    "zidky",
+    "ploty",
     "zahrady"
    ]
   },
@@ -1010,6 +1106,261 @@
    "tags": [
     "dlazby"
    ]
+  },
+  "plot-kamenny-pristresek": {
+   "title": "Kamenný plot u vjezdu s přístřeškem",
+   "tags": [
+    "ploty",
+    "drevo"
+   ]
+  },
+  "zed-oblouk-ulice": {
+   "title": "Oblouková opěrná zeď u silnice",
+   "tags": [
+    "zidky"
+   ]
+  },
+  "zed-oblouk-dum": {
+   "title": "Zaoblená opěrná zeď u vjezdu",
+   "tags": [
+    "zidky"
+   ]
+  },
+  "zed-svah-les": {
+   "title": "Opěrná zeď pod svahem",
+   "tags": [
+    "zidky"
+   ]
+  },
+  "zidka-u-altanu": {
+   "title": "Oblouková zídka u altánu",
+   "tags": [
+    "zidky",
+    "drevo"
+   ]
+  },
+  "zidka-u-terasy": {
+   "title": "Kamenná zídka u dřevěné terasy",
+   "tags": [
+    "zidky",
+    "drevo",
+    "zahrady"
+   ]
+  },
+  "plot-brana": {
+   "title": "Kamenné sloupky a zeď u vjezdu",
+   "tags": [
+    "ploty",
+    "zidky"
+   ]
+  },
+  "plot-zed-vjezd": {
+   "title": "Kamenná plotová zeď",
+   "tags": [
+    "ploty"
+   ]
+  },
+  "gabion-zahrada": {
+   "title": "Gabionový plot v zahradě",
+   "tags": [
+    "ploty",
+    "zahrady"
+   ]
+  },
+  "gabion-roh": {
+   "title": "Gabionová opěrná zeď",
+   "tags": [
+    "ploty",
+    "zidky"
+   ]
+  },
+  "gabion-terasa": {
+   "title": "Gabionová stěna u terasy",
+   "tags": [
+    "ploty"
+   ]
+  },
+  "gabion-dlouhy": {
+   "title": "Dlouhý gabionový plot",
+   "tags": [
+    "ploty"
+   ]
+  },
+  "obklad-podezdivka-dum": {
+   "title": "Obklad podezdívky rodinného domu",
+   "tags": [
+    "obklady"
+   ]
+  },
+  "obklad-roubenka": {
+   "title": "Kamenný obklad roubenky",
+   "tags": [
+    "obklady"
+   ]
+  },
+  "obklad-okno": {
+   "title": "Obklad kolem okna",
+   "tags": [
+    "obklady"
+   ]
+  },
+  "obklad-nika": {
+   "title": "Obklad výklenku v interiéru",
+   "tags": [
+    "obklady"
+   ]
+  },
+  "obklad-sloupek": {
+   "title": "Polygonální obklad zdi",
+   "tags": [
+    "obklady",
+    "zidky"
+   ]
+  },
+  "dlazba-kostky-dvur": {
+   "title": "Dvůr z žulových kostek",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-prijezd": {
+   "title": "Příjezdová cesta z velkoformátové dlažby",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-chodnik-oblouk": {
+   "title": "Chodník do oblouku",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-cesta-dum": {
+   "title": "Dlažba a chodník u domu",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-svetly-kamen": {
+   "title": "Chodník ze světlého kamene",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-barevny-piskovec": {
+   "title": "Terasa z barevného pískovce",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-piskovec-chodnik": {
+   "title": "Pískovcová dlažba s pásky z kostek",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-terasa-pod-pergolou": {
+   "title": "Polygonální terasa u chaty",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-podel-skaly": {
+   "title": "Chodník mezi domem a skálou",
+   "tags": [
+    "dlazby"
+   ]
+  },
+  "dlazba-vjezd": {
+   "title": "Dlážděný vjezd s kamennými sloupky",
+   "tags": [
+    "dlazby",
+    "ploty"
+   ]
+  },
+  "schody-do-svahu": {
+   "title": "Kamenné schody do svahu",
+   "tags": [
+    "schody"
+   ]
+  },
+  "schody-k-terase": {
+   "title": "Schody a cesta k terase",
+   "tags": [
+    "schody",
+    "zahrady"
+   ]
+  },
+  "schody-sklenik": {
+   "title": "Schody a cesta ke skleníku",
+   "tags": [
+    "schody",
+    "zahrady"
+   ]
+  },
+  "pergola-terasa": {
+   "title": "Dřevěná terasa u domu pod pergolou",
+   "tags": [
+    "drevo"
+   ]
+  },
+  "terasa-drevena": {
+   "title": "Dřevěná terasa se schodem",
+   "tags": [
+    "drevo"
+   ]
+  },
+  "terasa-bazen": {
+   "title": "Dřevěná terasa kolem bazénu",
+   "tags": [
+    "drevo"
+   ]
+  },
+  "pergola-dum": {
+   "title": "Dřevěná pergola",
+   "tags": [
+    "drevo"
+   ]
+  },
+  "altan-posezeni": {
+   "title": "Altán s posezením a kamennou zídkou",
+   "tags": [
+    "drevo",
+    "krby"
+   ]
+  },
+  "krb-venkovni": {
+   "title": "Venkovní krb v altánu",
+   "tags": [
+    "krby",
+    "drevo"
+   ]
+  },
+  "krb-terasa": {
+   "title": "Venkovní krb na kamenné terase",
+   "tags": [
+    "krby",
+    "dlazby"
+   ]
+  },
+  "ohniste-misa": {
+   "title": "Ohniště s kruhovou zídkou",
+   "tags": [
+    "krby",
+    "zahrady"
+   ]
+  },
+  "studna": {
+   "title": "Kamenná studna",
+   "tags": [
+    "studny"
+   ]
+  },
+  "studna-vnitrek": {
+   "title": "Studna vyskládaná z kamene",
+   "tags": [
+    "studny"
+   ]
   }
  },
  "FILTERS": [
@@ -1018,28 +1369,40 @@
    "label": "Vše"
   },
   {
+   "id": "zidky",
+   "label": "Zdi a zídky"
+  },
+  {
    "id": "obklady",
    "label": "Obklady"
   },
   {
    "id": "dlazby",
-   "label": "Dlažby"
-  },
-  {
-   "id": "zidky",
-   "label": "Zídky a ploty"
+   "label": "Dlažby a cesty"
   },
   {
    "id": "schody",
    "label": "Schody"
   },
   {
+   "id": "ploty",
+   "label": "Ploty a gabiony"
+  },
+  {
    "id": "zahrady",
    "label": "Zahrady"
   },
   {
-   "id": "interier",
-   "label": "Interiér"
+   "id": "drevo",
+   "label": "Pergoly a terasy"
+  },
+  {
+   "id": "krby",
+   "label": "Ohniště a krby"
+  },
+  {
+   "id": "studny",
+   "label": "Studny"
   }
  ]
 }

@@ -18,14 +18,9 @@ SIZES = json.load(io.open(HERE + "/rozmery.json", encoding="utf-8"))
 SERVICES, DETAIL, STEPS, ABOUT = D["SERVICES"], D["SERV_DETAIL"], D["STEPS"], D["ABOUT"]
 FAQ, GUIDES, GL, PHOTOS, FILTERS = D["FAQ"], D["GUIDES"], D["GUIDE_LINKS"], D["PHOTOS"], D["FILTERS"]
 SV = {s["slug"]: s for s in SERVICES}
-ORDER = ["dlazba-chodnik-zidka", "krb-obklad", "ohniste-v-zahrade", "obklad-fasada-drevo", "zidka-se-schody-zahrada",
-         "virivka-kamenna-terasa", "dlazba-polygonalni-terasa", "plot-kamenny-s-brankou", "krb-interier-vysoky",
-         "schody-terasovite", "zidka-obklad-podezdivky", "dlazba-piskovec-u-domu", "plot-sloupky-drevena-vypln",
-         "dlazba-terasa-drevnik", "obklad-schodiste", "zahrada-schody-gabiony", "obklad-naroz-detail",
-         "dlazba-polygonalni-detail", "vyvysene-zahony-2", "obklad-detail-vrstveni", "dlazba-pred-domem",
-         "obklad-textura-zlata", "dlazba-sachovnice", "obklad-textura"]
+ORDER = ["obklad-podezdivka-dum", "zed-svah-les", "plot-kamenny-pristresek", "schody-terasovite", "dlazba-chodnik-zidka", "krb-obklad", "studna", "pergola-terasa", "ohniste-v-zahrade", "dlazba-kostky-dvur", "gabion-terasa", "obklad-fasada-drevo", "virivka-kamenna-terasa", "altan-posezeni", "zidka-se-schody-zahrada", "dlazba-terasa-pod-pergolou", "plot-kamenny-s-brankou", "zed-oblouk-ulice", "krb-venkovni", "schody-do-svahu", "obklad-schodiste", "terasa-bazen", "dlazba-prijezd", "ohniste-misa", "plot-brana", "studna-vnitrek", "krb-interier-vysoky", "dlazba-chodnik-oblouk", "zidka-u-terasy", "zidka-u-altanu", "obklad-roubenka", "dlazba-barevny-piskovec", "gabion-zahrada", "schody-k-terase", "zed-oblouk-dum", "dlazba-terasa-drevnik", "pergola-dum", "obklad-okno", "dlazba-svetly-kamen", "schody-sklenik", "gabion-roh", "dlazba-podel-skaly", "krb-terasa", "zidka-obklad-podezdivky", "dlazba-vjezd", "gabion-dlouhy", "obklad-sloupek", "dlazba-piskovec-chodnik", "zahrada-schody-gabiony", "dlazba-polygonalni-terasa", "terasa-drevena", "vyvysene-zahony-2", "obklad-naroz-detail", "dlazba-piskovec-u-domu", "plot-zed-vjezd", "dlazba-cesta-dum", "obklad-nika", "dlazba-pred-domem", "obklad-detail-vrstveni", "dlazba-polygonalni-detail", "obklad-textura-zlata", "dlazba-sachovnice", "obklad-textura"]
 assert sorted(ORDER) == sorted(PHOTOS), set(ORDER) ^ set(PHOTOS)
-WIDE = {"ohniste-v-zahrade", "plot-kamenny-s-brankou"}
+WIDE = {"ohniste-v-zahrade", "plot-kamenny-s-brankou", "plot-kamenny-pristresek", "ohniste-misa", "zidka-u-terasy", "gabion-dlouhy"}
 
 esc = lambda t: (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
@@ -63,10 +58,13 @@ WORD = io.open(HERE + "/napis.svg", encoding="utf-8").read().strip()
 STONES = io.open(HERE + "/kameny.svg", encoding="utf-8").read().strip()
 
 
+VELKA = lambda k: [w for w in SIZES[k]["sizes"] if w <= 1600][-1]   # WebP je jen záloha, nejvyšší rozlišení má AVIF
+
+
 def pic(slug, sizes, alt=None, eager=False, pos=None, cls="", par=False, msrc=None):
     """<picture> s AVIF + WebP; msrc = jiný výřez pro mobil"""
     def ss(k, e):
-        return ", ".join("/img/%s-%d.%s %dw" % (k, w, e, w) for w in SIZES[k]["sizes"])
+        return ", ".join("/foto/%s-%d.%s %dw" % (k, w, e, w) for w in SIZES[k]["sizes"] if e == "avif" or w <= 1600)
     s = SIZES[slug]
     alt = PHOTOS.get(slug, {}).get("title", "") if alt is None else alt
     mid = s["sizes"][min(1, len(s["sizes"]) - 1)]
@@ -75,29 +73,20 @@ def pic(slug, sizes, alt=None, eager=False, pos=None, cls="", par=False, msrc=No
         out += f'<source media="(max-width:760px)" type="image/avif" srcset="{ss(msrc, "avif")}" sizes="100vw">'
         out += f'<source media="(max-width:760px)" type="image/webp" srcset="{ss(msrc, "webp")}" sizes="100vw">'
     out += f'<source type="image/avif" srcset="{ss(slug, "avif")}" sizes="{sizes}">'
-    out += (f'<img src="/img/{slug}-{mid}.webp" srcset="{ss(slug, "webp")}" sizes="{sizes}" width="{s["w"]}" height="{s["h"]}"'
+    out += (f'<img src="/foto/{slug}-{mid}.webp" srcset="{ss(slug, "webp")}" sizes="{sizes}" width="{s["w"]}" height="{s["h"]}"'
             f' alt="{esc(alt)}"' + (f' style="object-position:{pos}"' if pos else "") + (f' class="{cls}"' if cls else "")
             + (" data-par" if par else "") + (' fetchpriority="high"' if eager else ' loading="lazy"') + ' decoding="async">')
     return out + "</picture>"
 
 
-def napis(sizes, alt="", eager=False):
-    """Vytesané KAMSTAV jako hotový obrázek; živé světlo přes něj kreslí slunce.js"""
-    W = (800, 1600)
-    ss = lambda e: ", ".join(f"/assets/kamstav-ryto-{w}.{e} {w}w" for w in W)
-    m = "".join(f'<source media="(max-width:760px)" type="image/{e}" srcset="/assets/kamstav-ryto-m.{e}">' for e in ("avif", "webp"))  # mírnější stíny, logo je čitelné i na telefonu
-    return (f'<picture>{m}<source type="image/avif" srcset="{ss("avif")}" sizes="{sizes}"><img src="/assets/kamstav-ryto-800.webp" srcset="{ss("webp")}" sizes="{sizes}" width="1600" height="279" alt="{alt}"'
-            + (' fetchpriority="high"' if eager else ' loading="lazy"') + ' decoding="async"></picture>')
-
-
 def shot(slug, sizes, cls="", pos=None, cap=True, eager=False, tagged=True):
     """Fotka, která se otevře ve velkém prohlížeči (bez JavaScriptu odkaz na soubor)."""
     p = PHOTOS[slug]
-    big = "/img/%s-%d.webp" % (slug, SIZES[slug]["sizes"][-1])
+    big = "/foto/%s-%d.webp" % (slug, VELKA(slug))
     note = " (%s)" % p["note"] if p.get("note") else ""
     tag = next((f["label"] for f in FILTERS if f["id"] == p["tags"][0]), "")
     c = f'<figcaption><b>{esc(p["title"])}{note}</b>{f"<span>{tag}</span>" if tagged else ""}</figcaption>' if cap else ""
-    return (f'<figure class="shot {cls}" data-tags="{" ".join(p["tags"])}"><a href="{big}" data-lb data-cap="{esc(p["title"])}{note}">'
+    return (f'<figure class="shot {cls}" data-tags="{" ".join(p["tags"])}"><a href="{big}" data-a="/foto/{slug}-{SIZES[slug]["sizes"][-1]}.avif" data-lb data-cap="{esc(p["title"])}{note}">'
             f'<span class="win">{pic(slug, sizes, pos=pos, eager=eager)}</span></a>{c}</figure>')
 
 
@@ -109,9 +98,9 @@ def header(path, watext):
     li = lambda N: "".join(f'<a href="{h}"' + (' aria-current="page"' if h == path else "") + f">{t}</a>" for h, t in N)
     sv = "".join(f'<a href="/{x["slug"]}/"' + (' aria-current="page"' if path == f"/{x['slug']}/" else "") + f'>{x["title"]}</a>' for x in SERVICES)
     return f'''<a class="skip" href="#obsah">Přeskočit na obsah</a>
-<header class="nav" id="nav"><div class="bar wrap"><a class="brand" href="/" aria-label="Kamstav, úvodní stránka">{LOGO}</a>
-<nav class="links" aria-label="Hlavní">{li(NAV)}</nav>
-<div class="na"><a class="ntel" href="tel:{TEL}">{PHONE}</a><a class="btn cream nwa" href="{watext}" target="_blank" rel="noopener" aria-label="Poslat fotku na WhatsApp">{WA_I}<span>Poslat fotku</span></a></div></div></header>
+<header class="nav" id="nav"><a class="brand" href="/" aria-label="Kamstav, úvodní stránka">{LOGO}</a>
+<nav class="links" aria-label="Hlavní">{li(NAV[:4])}</nav>
+<a class="nt" href="tel:{TEL}" aria-label="Zavolat {PHONE}"><span class="nz">Zavolat</span><span class="nc">{PHONE}</span></a></header>
 <div class="menu" id="menu" hidden><nav class="wrap" aria-label="Celý web"><div class="m1">{li(MNAV)}</div><div class="m2"><p>Služby</p>{sv}</div></nav></div>'''
 
 
@@ -143,8 +132,7 @@ def footer(watext):
 <nav aria-label="Služby"><h2>Služby</h2><ul>{sv}</ul></nav>
 <nav aria-label="Další stránky"><h2>Podívejte se</h2><ul><li><a href="/fotogalerie/">Fotogalerie realizací</a></li>{gd}</ul></nav>
 <div><h2>Sledujte nás</h2><ul><li><a href="{FB}" target="_blank" rel="noopener">Facebook</a></li><li><a href="{IG}" target="_blank" rel="noopener">Instagram</a></li><li><a href="{watext}" target="_blank" rel="noopener">WhatsApp</a></li></ul></div>
-</div><p class="wrap copy">© {TODAY[:4]} Kamenné stavby Hošek. Web navrhla <span>Grafysta</span>.</p>
-<div class="wrap"><div class="rytina" aria-hidden="true">{napis("(max-width:760px) 100vw, 1400px")}</div></div></footer>
+</div><p class="wrap copy">© {TODAY[:4]} Kamenné stavby Hošek. Web navrhla <span>Grafysta</span>.</p></footer>
 <div class="dock" id="dock"><a href="/fotogalerie/">{I_FOTO}Realizace</a><a class="dt" href="tel:{TEL}">{TEL_I}Zavolat</a><a href="{watext}" target="_blank" rel="noopener">{WA_I}WhatsApp</a><button class="mbtn" type="button" aria-expanded="false" aria-controls="menu">{I_MENU}<span class="mo">Menu</span><span class="mc">Zavřít</span></button></div>'''
 
 
@@ -166,7 +154,7 @@ def business():
             "name": "Kamstav – Kamenné stavby Hošek", "alternateName": "Kamstav", "founder": {"@type": "Person", "name": "Jiří Hošek"},
             "url": B + "/", "logo": B + "/icon-512.png", "telephone": PHONE, "email": EMAIL,
             "identifier": {"@type": "PropertyValue", "propertyID": "IČO", "value": ICO},
-            "image": B + "/img/dlazba-chodnik-zidka-%d.webp" % SIZES["dlazba-chodnik-zidka"]["sizes"][-1], "sameAs": [FB, IG],
+            "image": B + "/foto/dlazba-chodnik-zidka-%d.webp" % VELKA("dlazba-chodnik-zidka"), "sameAs": [FB, IG],
             "address": {"@type": "PostalAddress", "streetAddress": "Hynkov 3", "addressLocality": "Příkazy", "postalCode": "783 33",
                         "addressRegion": "Olomoucký kraj", "addressCountry": "CZ"},
             "areaServed": [{"@type": "AdministrativeArea", "name": "Olomoucký kraj"}, {"@type": "AdministrativeArea", "name": "Morava"},
@@ -216,7 +204,6 @@ def page(path, title, desc, body, ld=(), preload="", wtext=None, article=False, 
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-zaklad.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-cz.woff2" crossorigin>
 {preload}<style>{CSS}</style>
-{f"<script>{START}</script>" if path == "/" else ""}
 <noscript><style>.fil,.mbtn{{display:none!important}}</style></noscript>
 <script src="/assets/gsap.min.js" defer></script>
 <script src="/assets/ScrollTrigger.min.js" defer></script>
@@ -234,7 +221,7 @@ def page(path, title, desc, body, ld=(), preload="", wtext=None, article=False, 
 
 
 def preload(slug, sizes, msrc=None):
-    ss = lambda k: ", ".join("/img/%s-%d.avif %dw" % (k, w, w) for w in SIZES[k]["sizes"])
+    ss = lambda k: ", ".join("/foto/%s-%d.avif %dw" % (k, w, w) for w in SIZES[k]["sizes"])
     if msrc:
         return (f'<link rel="preload" as="image" type="image/avif" media="(max-width:760px)" imagesrcset="{ss(msrc)}" imagesizes="100vw" fetchpriority="high">\n'
                 f'<link rel="preload" as="image" type="image/avif" media="(min-width:760.1px)" imagesrcset="{ss(slug)}" imagesizes="{sizes}" fetchpriority="high">\n')
@@ -276,68 +263,84 @@ def zlom(napis):
 
 
 # ------------------------------------------------------------------ úvodní stránka
+UVOD = ("Kamenná terasa s vířivkou", "Vjezd s kamenným plotem", "Zídka a schody do zahrady", "Kamenná zídka u terasy", "Obklad podezdívky a schodiště")
+SHORT = {"kamenne-obklady": "Fasády, podezdívky, koupelny, bazény i krby. Kámen vybíráme a skládáme ručně.",
+         "kamenne-zdivo": "Nosné i opěrné zdi a podezdívky, poctivě založené a připravené vydržet desítky let.",
+         "kamenne-dlazby": "Terasy, chodníky, dvory a příjezdové cesty, včetně podkladu a odvodnění.",
+         "kamenne-schody": "Do zahrady i ke vchodu, napojené na zídky a chodníky.",
+         "ploty-a-zidky": "Zděné ploty i gabiony, suché zídky a kamenné sloupky s výplní.",
+         "terenni-upravy": "Svahy, zpevněné plochy a vyvýšené záhony.",
+         "pergoly-a-terasy": "Dřevo, které naváže na dům, bazén nebo kamennou zídku.",
+         "studny-ohniste-krby": "Obezdívky studní, ohniště se sezením, krby venku i v domě."}
+
+
+def uvod():
+    """Pět fotek přes celou obrazovku; první je hotový obrázek, zbytek a pohyb kamery dodá kamera.js."""
+    ss = lambda m, e: ", ".join(f"/foto/uvod-1-{m}{w}.{e} {w}w" for w in ((1600, 2560) if not m else (800, 1200)))
+    t = "".join(f'<button type="button" aria-pressed="{"true" if k == 0 else "false"}" aria-label="{n}"><i></i></button>' for k, n in enumerate(UVOD))
+    return f'''<section class="x1" id="uvod"><div class="kam"><picture><source media="(max-width:920px)" type="image/avif" srcset="{ss("m", "avif")}" sizes="100vw"><source media="(max-width:920px)" type="image/webp" srcset="{ss("m", "webp")}" sizes="100vw"><source type="image/avif" srcset="{ss("", "avif")}" sizes="100vw"><img src="/foto/uvod-1-1600.webp" srcset="{ss("", "webp")}" sizes="100vw" width="2560" height="1600" alt="{UVOD[0]}" fetchpriority="high" decoding="async"></picture></div>
+<div class="wrap xb"><h1>Stavíme z kamene, který vydrží</h1><div><p>Kamenné zdivo, obklady, schody a dlažby. Olomoucký kraj, Morava i celá republika. Nacenění je zdarma a do 24 hodin se ozveme.</p>
+<div class="cta"><a class="btn cream" href="#realizace">Prohlédnout práce{DOL}</a><a class="btn line" href="tel:{TEL}">{TEL_I}Zavolat</a></div></div>
+<div class="xn"><p class="xc">{UVOD[0]}</p><div class="xt" role="group" aria-label="Fotky v úvodu">{t}</div><button type="button" class="xz" aria-pressed="false" aria-label="Zastavit střídání fotek"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="p1" d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z"/><path class="p2" d="M4.5 2.2 13 8l-8.500 5.800z"/></svg></button></div></div></section>'''
+
+
 def home():
     cnt = {f["id"]: sum(f["id"] in p["tags"] for p in PHOTOS.values()) for f in FILTERS}
     chips = "".join(f'<li><a href="/fotogalerie/#{f["id"]}">{f["label"]} <span>{cnt[f["id"]]}</span></a></li>' for f in FILTERS if f["id"] != "vse")
-    m = "(max-width:760px) calc(100vw - 40px), "
-    work = (shot("zidka-se-schody-zahrada", m + "800px", "w1", "50% 42%") + shot("krb-obklad", m + "460px", "w2", "50% 64%")
-            + shot("dlazba-polygonalni-terasa", m + "460px", "w3", "50% 48%") + shot("plot-kamenny-s-brankou", m + "915px", "w4")
-            + shot("obklad-fasada-drevo", m + "575px", "w5", "50% 60%") + shot("virivka-kamenna-terasa", m + "690px", "w6", "50% 46%"))
-    ph = {k: v[:2] for k, v in SHOTS.items()}  # stejná fotka jako na podstránce, při přechodu se v ni plynule rozroste
-    short = {"kamenne-obklady": "Fasády, podezdívky, koupelny, bazény i krby. Kámen vybíráme a skládáme ručně.",
-             "kamenne-zdivo": "Nosné i opěrné zdi a podezdívky, poctivě založené a připravené vydržet desítky let.",
-             "kamenne-dlazby": "Terasy, chodníky a plochy kolem domu, včetně podkladu a odvodnění.",
-             "kamenne-schody": "Do zahrady i ke vchodu, napojené na zídky a chodníky.",
-             "ploty-a-zidky": "Zděné i z gabionů, suché zídky a kamenné sloupky s výplní.",
-             "terenni-upravy": "Svahy, zpevněné plochy a vyvýšené záhony."}
-    rows = "".join(f'<li><a href="/{x["slug"]}/"><span class="win th">{pic(ph[x["slug"]][0], "104px", alt="", pos=ph[x["slug"]][1])}</span><div class="rt"><h3>{x["title"]}</h3><p class="rp">{short[x["slug"]]}</p></div>{ARR}</a></li>' for x in SERVICES)
-    pane = "".join(f'<div class="pn{" on" if k == 0 else ""}">{pic(ph[x["slug"]][0], "(max-width:920px) 1px, 560px", alt="", pos=ph[x["slug"]][1])}</div>' for k, x in enumerate(SERVICES))
+    pas = "".join(f'<figure class="{"" if k % 2 else "niz"}" style="--w:{w}">{pic(f, f"(max-width:760px) 78vw, {w}vw", pos=o)}<figcaption>{PHOTOS[f]["title"]}</figcaption></figure>'
+                  for k, (f, w, o) in enumerate((("zed-oblouk-ulice", 34, "50% 70%"), ("dlazba-terasa-pod-pergolou", 40, "50% 60%"), ("plot-brana", 28, None), ("gabion-zahrada", 40, "50% 60%"), ("krb-venkovni", 30, "50% 55%"), ("ohniste-misa", 42, "50% 60%"))))
+    # tři sloupce jako v předchozím návrhu, každá služba má skutečnou ukázku
+    kde = (("kamenne-zdivo", "studny-ohniste-krby", "terenni-upravy"), ("kamenne-obklady", "ploty-a-zidky"), ("kamenne-dlazby", "kamenne-schody", "pergoly-a-terasy"))
+    vys = {"kamenne-zdivo": "n", "kamenne-obklady": "v", "kamenne-dlazby": "v", "ploty-a-zidky": "v", "kamenne-schody": "n", "studny-ohniste-krby": "v", "pergoly-a-terasy": "n", "terenni-upravy": "n"}
+    por = ["kamenne-zdivo", "kamenne-obklady", "kamenne-dlazby", "kamenne-schody", "ploty-a-zidky", "pergoly-a-terasy", "studny-ohniste-krby", "terenni-upravy"]
+    jine = f'<div class="jn"><h3>Plánujete něco jiného?</h3><p>Pošlete fotku místa, poradíme a naceníme zdarma.</p><a class="btn line" href="@@WA@@" target="_blank" rel="noopener">{WA_I}Poslat fotku</a></div>'
+    sl = "".join('<div class="ss">' + "".join(f'<a class="sl {vys[k]}" href="/{k}/" style="order:{por.index(k)}"><span class="win">{pic(SHOTS[k][0], "(max-width:760px) calc(100vw - 40px), (max-width:1100px) 46vw, 420px", alt="", pos=SHOTS[k][1])}</span><h3>{SV[k]["title"]}{ARR}</h3><p>{SHORT[k]}</p></a>' for k in c) + (jine if "kamenne-obklady" in c else "") + "</div>" for c in kde)
+    m = "(max-width:760px) calc(100vw - 40px), 690px"
+    work = "".join('<div class="ws">' + "".join(shot(k, m, c, o) for k, c, o in col) + "</div>" for col in (
+        (("obklad-podezdivka-dum", "", "50% 80%"), ("altan-posezeni", "", "50% 45%"), ("dlazba-kostky-dvur", "", "50% 60%"), ("krb-obklad", "", "50% 64%")),
+        (("zed-svah-les", "", "50% 40%"), ("terasa-bazen", "", "50% 55%"), ("schody-do-svahu", "", "50% 60%"), ("studna-vnitrek", "", "50% 50%"))))
     steps = "".join(f'<li><h3>{esc(x["title"])}</h3><p>{esc(x["text"])}</p></li>' for x in STEPS)
-    hs = "100vw"
-    det = (("obklad-detail-vrstveni", "Vrstvený obklad", 34), ("dlazba-polygonalni-detail", "Polygonální dlažba", 46), ("obklad-textura-zlata", "Obklad fasády", 30), ("uvod", "Schody a suchá zídka", 58), ("obklad-textura", "Obklad podezdívky", 34))
-    detail = "".join(f'<figure style="--w:{w}">{pic(k, f"(max-width:760px) 78vw, {w}vw", pos="50% 80%" if k == "uvod" else None)}<figcaption>{t}</figcaption></figure>' for k, t, w in det)
+    veta = " ".join(f"<span>{w}</span>" for w in "Ke každému projektu přistupujeme individuálně, s důrazem na detail, kvalitu a spokojenost zákazníka.".replace("s důrazem", "s\u00a0důrazem").replace("a spokojenost", "a\u00a0spokojenost").split(" "))
     body = f'''
-<section class="hero wrap" id="uvod"><div class="rytina prvni">{napis("(max-width:760px) 100vw, 1400px", alt="Kamstav, kamenné stavby Hošek", eager=True)}</div>
-<div class="hi"><h1>Kamenné zdivo, obklady, schody a dlažby z přírodního kamene</h1>
-<div><p>Stavíme v Olomouckém kraji, na Moravě i po celé republice. Nacenění je zdarma a do 24 hodin se ozveme.</p>
-<div class="cta"><a class="btn cream" href="#realizace">Prohlédnout práce{DOL}</a><a class="btn line" href="tel:{TEL}">{TEL_I}Zavolat</a></div></div></div>
-<figure class="stg">{pic("uvod", hs, alt="Kamenný chodník, schody a suchá zídka před domem", eager=True, msrc="uvod-m", par=True)}</figure></section>
+{uvod()}
+<section class="wrap vyz c" aria-label="Jak pracujeme">{STONES}<p class="ve">{veta}</p><p class="po"><b>Jiří Hošek</b><br>Kamenné stavby Hošek, Hynkov u Olomouce</p></section>
+<section class="pas" aria-label="Ukázky prací"><div class="pt">{pas}</div></section>
 
-<section class="wrap sec" id="sluzby"><div class="hd row"><h2>Co pro vás postavíme</h2><p>Kamenické práce na míru, od jedné zídky po kompletní úpravu okolí domu.</p></div>
-<div class="svc"><ul class="rows">{rows}</ul><div class="win pane" aria-hidden="true">{pane}</div></div></section>
+<section class="wrap sec" id="sluzby"><div class="hd c"><h2>Co pro vás postavíme</h2><p>Kamenické práce na míru, od jedné zídky po kompletní úpravu okolí domu.</p></div>
+<div class="sls">{sl}</div></section>
 
-<section class="wrap sec" id="realizace"><div class="hd row"><h2>Naše realizace</h2><p>Zahrady, domy i interiéry. Každou fotku si můžete zvětšit.</p></div>
-<div class="work">{work}</div>
+<section class="wrap sec" id="realizace"><div class="hd c"><h2>Naše realizace</h2><p>Zahrady, domy i interiéry. Každou fotku si můžete zvětšit.</p></div>
+<div class="wrk">{work}</div>
 <div class="more"><a class="btn cream" href="/fotogalerie/">Prohlédnout všech {len(PHOTOS)} fotek{ARR}</a><ul class="chips" aria-label="Realizace podle druhu práce">{chips}</ul></div></section>
 
 <section class="zl" id="kamen" aria-labelledby="kamen-h"><div class="zs"><div class="win zf">{pic("ohniste-v-zahrade", "(max-width:760px) 150vw, 100vw", alt="Kamenné ohniště a zpevněná plocha v zahradě", pos="50% 80%")}
 <div class="zt"><h2 id="kamen-h">Kámen, který vydrží.</h2><p>Odolný, trvanlivý a bezúdržbový. Venku i uvnitř, na desítky let.</p></div>{zlom("Kámen, který vydrží.")}</div></div></section>
 
-<section class="wrap sec" id="jak-pracujeme"><h2 class="hd">Kdo jsme a jak pracujeme</h2>
-<div class="who"><div class="win wp">{pic("obklad-naroz-detail", "(max-width:920px) calc(100vw - 40px), 520px", alt="Nároží obkladu ručně skládané z kamene", pos="50% 50%")}</div>
-<div class="wt"><p class="say">Ke každému projektu přistupujeme individuálně, s důrazem na detail, kvalitu a spokojenost zákazníka.</p>
-<p>{esc(ABOUT["text"])}</p><p>Máme osvědčení na provádění staveb, jejich změn a odstraňování.</p><p class="sg"><b>Jiří Hošek</b><br>Kamenné stavby Hošek, Hynkov u Olomouce</p></div></div>
-</section>
-<section class="pas" aria-label="Kámen zblízka"><div class="pt">{detail}</div></section>
-<section class="wrap"><ol class="steps">{steps}</ol></section>
+<section class="wrap sec" id="jak-pracujeme"><h2 class="hd c">Od první fotky po hotovou stavbu</h2>
+<ol class="steps">{steps}</ol>
+<div class="who"><div class="win wp">{pic("obklad-naroz-detail", "(max-width:920px) calc(100vw - 40px), 600px", alt="Nároží obkladu ručně skládané z kamene", pos="50% 50%")}</div>
+<div class="wt"><h3>Kamenné stavby Hošek</h3><p>{esc(ABOUT["text"])}</p><p>Máme osvědčení na provádění staveb, jejich změn a odstraňování.</p></div></div></section>
 @@PANEL@@
-<section class="wrap sec dv" id="faq"><div class="dh"><h2>Na co se často ptáte</h2><p>Nenašli jste odpověď? <a class="in" href="@@WA@@" target="_blank" rel="noopener">Napište nám na WhatsApp</a>.</p></div>{faq(FAQ, "dotazy")}</section>'''
+<section class="nar sec" id="faq"><div class="hd c"><h2>Na co se často ptáte</h2><p>Nenašli jste odpověď? <a class="in" href="@@WA@@" target="_blank" rel="noopener">Napište nám na WhatsApp</a>.</p></div>{faq(FAQ, "dotazy")}</section>'''
     return page("/", "Kamenné zdivo, obklady, dlažby a schody | Kamstav Olomoucko",
                 "Stavíme kamenné zídky, obklady, dlažby a schody z přírodního kamene. Olomoucký kraj, Morava i celá ČR. Prohlédněte si práce, nacenění je zdarma.",
-                body, ld=[faq_ld(FAQ)], panel=False, cls="home")
+                body, ld=[faq_ld(FAQ)], panel=False, cls="home",
+                preload="".join(f'<link rel="preload" as="image" type="image/avif" media="{q}" imagesrcset="{", ".join(f"/foto/uvod-1-{z}{w}.avif {w}w" for w in ws)}" imagesizes="100vw" fetchpriority="high">\n' for q, z, ws in (("(max-width:920px)", "m", (800, 1200)), ("(min-width:921px)", "", (1600, 2560)))))
 
 
 # ------------------------------------------------------------------ služby
 SHOTS = {
-    "kamenne-zdivo": ("obklad-schodiste", "50% 40%", ["zidka-se-schody-zahrada", "zidka-obklad-podezdivky", "virivka-kamenna-terasa", "dlazba-chodnik-zidka", "schody-terasovite", "dlazba-terasa-drevnik"]),
-    "kamenne-obklady": ("obklad-fasada-drevo", "40% 60%", ["krb-obklad", "krb-interier-vysoky", "obklad-schodiste", "obklad-detail-vrstveni", "obklad-naroz-detail", "obklad-textura-zlata"]),
-    "kamenne-dlazby": ("dlazba-piskovec-u-domu", "50% 48%", ["dlazba-chodnik-zidka", "dlazba-polygonalni-terasa", "dlazba-terasa-drevnik", "dlazba-polygonalni-detail", "dlazba-pred-domem", "dlazba-sachovnice"]),
-    "kamenne-schody": ("schody-terasovite", "50% 40%", ["dlazba-chodnik-zidka", "virivka-kamenna-terasa", "zidka-se-schody-zahrada"]),
-    "ploty-a-zidky": ("plot-sloupky-drevena-vypln", "50% 50%", ["plot-kamenny-s-brankou", "zahrada-schody-gabiony", "zidka-se-schody-zahrada", "dlazba-terasa-drevnik", "zidka-obklad-podezdivky"]),
-    "terenni-upravy": ("virivka-kamenna-terasa", "50% 45%", ["ohniste-v-zahrade", "vyvysene-zahony-2", "zahrada-schody-gabiony", "zidka-se-schody-zahrada", "dlazba-chodnik-zidka"]),
+    "kamenne-zdivo": ("zed-oblouk-dum", "50% 45%", ["zed-svah-les", "zed-oblouk-ulice", "zidka-u-terasy", "zidka-obklad-podezdivky", "zidka-u-altanu", "virivka-kamenna-terasa", "gabion-roh"]),
+    "kamenne-obklady": ("obklad-fasada-drevo", "40% 60%", ["obklad-podezdivka-dum", "obklad-roubenka", "krb-obklad", "obklad-okno", "krb-interier-vysoky", "obklad-schodiste", "obklad-sloupek", "obklad-nika", "obklad-detail-vrstveni"]),
+    "kamenne-dlazby": ("dlazba-chodnik-zidka", "50% 62%", ["dlazba-kostky-dvur", "dlazba-terasa-pod-pergolou", "dlazba-prijezd", "dlazba-chodnik-oblouk", "dlazba-barevny-piskovec", "dlazba-svetly-kamen", "dlazba-podel-skaly", "dlazba-vjezd", "dlazba-piskovec-chodnik", "dlazba-terasa-drevnik", "dlazba-cesta-dum", "dlazba-piskovec-u-domu"]),
+    "kamenne-schody": ("schody-terasovite", "50% 40%", ["schody-do-svahu", "schody-k-terase", "schody-sklenik", "zidka-se-schody-zahrada", "virivka-kamenna-terasa", "zahrada-schody-gabiony"]),
+    "ploty-a-zidky": ("plot-kamenny-pristresek", "28% 50%", ["plot-kamenny-s-brankou", "plot-brana", "gabion-terasa", "gabion-zahrada", "plot-zed-vjezd", "gabion-dlouhy", "gabion-roh"]),
+    "terenni-upravy": ("zahrada-schody-gabiony", "50% 60%", ["ohniste-v-zahrade", "virivka-kamenna-terasa", "vyvysene-zahony-2", "zidka-u-terasy", "zidka-se-schody-zahrada", "gabion-zahrada"]),
+    "pergoly-a-terasy": ("pergola-terasa", "50% 50%", ["terasa-bazen", "altan-posezeni", "pergola-dum", "zidka-u-altanu", "terasa-drevena", "krb-venkovni", "zidka-u-terasy"]),
+    "studny-ohniste-krby": ("studna", "50% 60%", ["studna-vnitrek", "ohniste-misa", "krb-venkovni", "krb-obklad", "ohniste-v-zahrade", "krb-interier-vysoky", "krb-terasa"]),
 }
 GEN = {"kamenne-zdivo": "kamenného zdiva", "kamenne-obklady": "kamenného obkladu", "kamenne-dlazby": "kamenné dlažby",
-       "kamenne-schody": "kamenných schodů", "ploty-a-zidky": "kamenného plotu nebo zídky", "terenni-upravy": "terénních úprav"}
+       "kamenne-schody": "kamenných schodů", "ploty-a-zidky": "kamenného plotu nebo zídky", "terenni-upravy": "terénních úprav", "pergoly-a-terasy": "pergoly nebo terasy", "studny-ohniste-krby": "studny, ohniště nebo krbu"}
 
 
 def service(s):
@@ -363,7 +366,7 @@ def service(s):
     ld = [crumbs_ld([("/", "Úvod"), ("/#sluzby", "Služby"), (path, s["title"])]), faq_ld(d["faq"]),
           {"@type": "Service", "@id": B + path + "#sluzba", "name": s["title"], "serviceType": s["title"], "description": d["lead"], "url": B + path,
            "provider": {"@id": B + "/#firma"}, "areaServed": [{"@type": "AdministrativeArea", "name": "Olomoucký kraj"}, {"@type": "Country", "name": "Česká republika"}],
-           "image": "%s/img/%s-%d.webp" % (B, hero, SIZES[hero]["sizes"][-1])}]
+           "image": "%s/foto/%s-%d.webp" % (B, hero, VELKA(hero))}]
     return page(path, d["metaTitle"], d["metaDesc"], body, ld=ld, preload=preload(hero, hs), panel=False,
                 wtext="Dobrý den, mám zájem o nacenění %s. Posílám fotky místa:" % GEN[k])
 
@@ -372,18 +375,18 @@ def service(s):
 def gallery():
     cnt = {f["id"]: len(PHOTOS) if f["id"] == "vse" else sum(f["id"] in p["tags"] for p in PHOTOS.values()) for f in FILTERS}
     fl = "".join(f'<button type="button" data-f="{f["id"]}" aria-pressed="{"true" if f["id"] == "vse" else "false"}">{f["label"]} <span>{cnt[f["id"]]}</span></button>' for f in FILTERS)
-    tiles = "".join(shot(p, "(max-width:760px) calc(50vw - 26px), " + ("820px" if p in WIDE else "400px"), "wide" if p in WIDE else "wided" if p == "obklad-fasada-drevo" else "", eager=k < 2) for k, p in enumerate(ORDER))
+    tiles = "".join(shot(p, "(max-width:760px) calc(50vw - 26px), " + ("820px" if p in WIDE else "400px"), "wide" if p in WIDE else "", eager=k < 2) for k, p in enumerate(ORDER))
     body = f'''
 <div class="wrap sub">{crumb([("/", "Úvod"), (None, "Realizace")])}<div class="gh"><h1>Naše realizace</h1>
-<p class="ld">Obklady, dlažby, zídky, schody i celé zahrady. Fotku si můžete zvětšit, a když se vám něco líbí, rovnou nám o tom napsat.</p></div>
+<p class="ld">Zdi, obklady, dlažby, ploty, schody, studny, krby i terasy. Fotku si můžete zvětšit, a když se vám něco líbí, rovnou nám o tom napsat.</p></div>
 <div class="fil" role="group" aria-label="Vyberte druh práce">{fl}</div><p class="vh" id="stav" role="status"></p>
 <h2 class="vh">Fotografie realizací</h2><div class="grid gal" id="galerie">{tiles}</div></div>'''
     ld = [crumbs_ld([("/", "Úvod"), ("/fotogalerie/", "Realizace")]),
           {"@type": ["CollectionPage", "ImageGallery"], "@id": B + "/fotogalerie/#galerie", "name": "Realizace Kamstav", "url": B + "/fotogalerie/", "isPartOf": {"@id": B + "/#web"},
-           "image": [{"@type": "ImageObject", "contentUrl": "%s/img/%s-%d.webp" % (B, p, SIZES[p]["sizes"][-1]), "name": PHOTOS[p]["title"], "caption": PHOTOS[p]["title"],
+           "image": [{"@type": "ImageObject", "contentUrl": "%s/foto/%s-%d.webp" % (B, p, VELKA(p)), "name": PHOTOS[p]["title"], "caption": PHOTOS[p]["title"],
                       "creditText": "Kamstav", "creator": {"@id": B + "/#firma"}, "copyrightNotice": "Kamenné stavby Hošek"} for p in ORDER]}]
     return page("/fotogalerie/", "Realizace: obklady, dlažby, zídky a schody z kamene | Kamstav",
-                "Fotky hotových prací: kamenné obklady fasád a krbů, polygonální dlažby, suché i zděné zídky, schody a zahrady. Kamstav, Hynkov u Olomouce.",
+                "Fotky prací: kamenné zdi, obklady fasád a krbů, dlažby, ploty a gabiony, schody, studny, ohniště a terasy. Kamstav, Hynkov u Olomouce.",
                 body, ld=ld, preload=preload(ORDER[0], "(max-width:760px) calc(50vw - 26px), 400px"))
 
 
@@ -416,7 +419,7 @@ def guide(g):
     ld = [crumbs_ld([("/", "Úvod"), (path, g["title"])]),
           {"@type": "Article", "headline": g["title"], "description": g["metaDesc"], "abstract": g["answer"], "inLanguage": "cs-CZ", "author": {"@id": B + "/#firma"},
            "publisher": {"@id": B + "/#firma"}, "datePublished": "2026-11-03", "dateModified": TODAY, "mainEntityOfPage": B + path,
-           "image": "%s/img/%s-%d.webp" % (B, g["hero"], SIZES[g["hero"]]["sizes"][-1])}]
+           "image": "%s/foto/%s-%d.webp" % (B, g["hero"], VELKA(g["hero"]))}]
     return page(path, g["metaTitle"], g["metaDesc"], body, ld=ld, article=True)
 
 
@@ -446,18 +449,14 @@ def asset(name, ext, sub=None):
     return fn
 
 
-CSS, JSF = asset("styl", "css"), asset("web", "js", {"@@SLUNCE@@": asset("slunce", "js")})
-# rozhodne ještě před vykreslením, jestli se nápis bude tesat (jen první příchod); v CSP je povolený přesně tenhle skript
-START = ("(function(r){try{if(sessionStorage.getItem('ryto')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches||!self.createImageBitmap||!self.WebGL2RenderingContext)return;"
-         "r.classList.add('rez')}catch(e){}})(document.documentElement)")
-_h = "'sha256-" + base64.b64encode(hashlib.sha256(START.encode()).digest()).decode() + "'"
-for _f in ("vercel.json", ".htaccess"):
+CSS, JSF = asset("styl", "css"), asset("web", "js", {"@@SLUNCE@@": asset("slunce", "js"), "@@KAMERA@@": asset("kamera", "js")})
+for _f in ("vercel.json", ".htaccess"):   # žádný skript v HTML, CSP povoluje jen soubory z webu
     _s = io.open(f"{ROOT}/{_f}", encoding="utf-8").read()
-    io.open(f"{ROOT}/{_f}", "w", encoding="utf-8", newline="\n").write(re.sub(r"script-src 'self'(?: 'sha256-[^']+')?", "script-src 'self' " + _h, _s))
+    io.open(f"{ROOT}/{_f}", "w", encoding="utf-8", newline="\n").write(re.sub(r"script-src 'self'(?: 'sha256-[^']+')?", "script-src 'self'", _s))
 PAGES = [("/", home())] + [("/%s/" % s["slug"], service(s)) for s in SERVICES] + [("/fotogalerie/", gallery())] + [("/pruvodce/%s/" % g["slug"], guide(g)) for g in GUIDES]
 for p, h in PAGES: write(p.strip("/") + "/index.html" if p != "/" else "index.html", h)
 write("404.html", e404())
-imgs = "".join(f"<image:image><image:loc>{B}/img/{p}-{SIZES[p]['sizes'][-1]}.webp</image:loc></image:image>" for p in ORDER)
+imgs = "".join(f"<image:image><image:loc>{B}/foto/{p}-{VELKA(p)}.webp</image:loc></image:image>" for p in ORDER)
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
       + "\n".join(f"<url><loc>{B}{p}</loc><lastmod>{TODAY}</lastmod>{imgs if p == '/fotogalerie/' else ''}</url>" for p, _ in PAGES) + "\n</urlset>\n")
 write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % B)

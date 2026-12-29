@@ -1,7 +1,7 @@
 /* Slunce na břidlici a vytesaný nápis. Načte se až při prvním pohybu na stránce, kreslí jen když je co. */
 (function () {
   'use strict';
-  var d = document, ryt = [].slice.call(d.querySelectorAll('.rytina')), tesat = d.documentElement.classList.contains('rez'), small = matchMedia('(max-width:760px)');
+  var d = document, small = matchMedia('(max-width:760px)');
   if (!window.gsap || !window.createImageBitmap) return;
   var S = { sila: 0, x: -.4, uhel: .6 };          // společné slunce: síla, poloha pruhu, směr světla
 
@@ -22,23 +22,6 @@
     'float c=mix(.66,.33,txt),e=mix(.30,.17,txt);l=l<e?l:e+(c-e)*(1.-exp(-(l-e)/(c-e)));' +
     'vec3 z=mix(min(b*l/max(y,.02),vec3(l*1.7+.10)),vec3(l)*vec3(1.07,1.0,.90),smoothstep(.22,.66,l)*.86);float t=okr*clamp(s*S_,0.,1.);o=vec4(z*t,t);}'.replace('S_', 'P');
   FS = FS.replace('uniform float Y,R,W,H;', 'uniform float Y,R,W,H,P,B;uniform sampler2D K;');
-  /* řez dlátem do V: hloubka roste od středu tahu k hraně, písmena přibývají zleva */
-  var FN = HL + 'uniform sampler2D N;uniform float C,P;' +
-    'void main(){vec2 p=vec2(gl_FragCoord.x,V.y-gl_FragCoord.y);vec2 uv=vec2(p.x/V.x,p.y/(V.x*Z));vec4 t=texture(N,uv);' +
-    'float e=(t.r*255.-64.)/2.6;vec2 g=(t.gb*255.-128.)/120.;vec2 s=vec2(uv.x,uv.y*Z);' +
-    'float hr=n(s*190.)*.5+n(s*430.)*.3+h(floor(s*330.))*.2,jm=n(s*vec2(520.,260.));' +
-    'float c=clamp((C*1.45-uv.x-hr*.05)/.42,0.,1.);c=c*c*(3.-2.*c);float mz=(1.-c)*70.+(hr-.5)*13.*(1.-c);' +
-    'float px=1600./V.x;float a=smoothstep(mz-.7*px,mz+.7*px,e)*step(.001,c);' +
-    'vec2 L=vec2(cos(U),-sin(U));float hl=length(g);vec2 gn=g/max(hl,.12);' +
-    'gn+=(vec2(n(s*150.+9.),n(s*150.+31.))-.5)*.34;' +
-    'float f=dot(gn,L);float mal=step(V.x/D,600.);float sv=mix(.57,.76,mal)+mix(.27,.13,mal)*f+(jm-.5)*.10+(hr-.5)*.09;' +
-    'float hrana=smoothstep(5.,0.,e-mz);sv*=1.-hrana*.35*step(f,0.);sv+=hrana*.12*step(0.,f);' +
-    'float q=uv.x+uv.y*.12-X;float zar=P*exp(-q*q*26.);sv*=1.+zar*(.16+.34*max(f,0.));' +
-    'vec3 k=mix(mix(vec3(.70,.82,1.12),vec3(1.03,1.0,.955),smoothstep(.36,.80,sv)),vec3(1.08,1.0,.86),zar*.7)*(sv+.10);k=k/(1.+.22*max(k-.62,0.));' +
-    'float lem=a<.5&&c>.98?smoothstep(-3.2*px,0.,e):0.;float ls=dot(-gn,L);' +
-    'vec3 lk=ls>0.?vec3(.8,.85,.9):vec3(0.);float la=lem*abs(ls)*(ls>0.?.38+.4*zar:.6)*(1.-a);' +
-    'float al=a+la*(1.-a);o=vec4(k*a+lk*la*(1.-a),al);}';
-
   function start(cv, fs, sam) {
     var gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
     if (!gl) return null;
@@ -68,26 +51,15 @@
   var m = small.matches ? '-m' : '';
   /* po krocích, ať se stránka ani na chvíli nezasekne: nápis v úvodu, slunce, nápis v patičce až když je blízko */
   var klidne = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 900 }); } : function (f) { setTimeout(f, 60); };
-  bmp('/assets/napis.avif').then(function (nm) {
-    ryt.forEach(function (r) {
-      if (r.classList.contains('prvni')) return napis(r, nm, true);
-      var o = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { o.disconnect(); napis(r, nm); } }, { rootMargin: '600px 0px' }); o.observe(r);
-    });
-    var svetlo = function () {
-      Promise.all([bmp('/assets/modra' + m + '.avif'), bmp('/assets/relief' + m + '.avif')]).then(function (t) { klidne(function () { slunce(t[0], t[1]); }); }).catch(function () { /* bez reliéfu zůstává klidná břidlice */ });
-    };
-    if (!tesat) svetlo(); else if (!small.matches) setTimeout(svetlo, 1200);
-    else { var pohyb = function () { ['scroll', 'touchstart'].forEach(function (n) { removeEventListener(n, pohyb); }); svetlo(); }; ['scroll', 'touchstart'].forEach(function (n) { addEventListener(n, pohyb, { passive: true }); }); }
-  }).catch(function () { d.documentElement.classList.remove('rez'); });
+  Promise.all([bmp('/assets/modra' + m + '.avif'), bmp('/assets/relief' + m + '.avif')]).then(function (t) { klidne(function () { slunce(t[0], t[1]); }); }).catch(function () { /* bez reliéfu zůstává klidná břidlice */ });
 
-  var kresli = [];
   function slunce(im, rel) {
     var box = d.createElement('div'), cv = d.createElement('canvas'), OV = 140, sc = 1, slow = 0, w0 = 0, h0 = 0, vyska = 0; box.className = 'slunce'; box.setAttribute('aria-hidden', 'true'); box.appendChild(cv);
     var g = start(cv, FS, [{ n: 'A', im: im, r: 1 }, { n: 'G', im: rel, r: 1 }, { n: 'K', im: klid() }]); if (!g) return; d.body.appendChild(box);
     /* mapa textů: za písmem slunce zeslábne, aby šlo pořád dobře číst */
     function klid() {
       var q = 12, W = d.documentElement.clientWidth, B = d.body.scrollHeight, c = d.createElement('canvas'), x = c.getContext('2d'), w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT), r = d.createRange(), n, o = [];
-      while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('script,style,.nav,.dock,.menu,dialog,.btn,.wa,.win,[hidden]')) continue; r.selectNodeContents(n); var pr = n.parentElement, ry = [].slice.call(r.getClientRects()), po = pr.closest('.work') ? 90 : pr.closest('h2') ? 50 : 0;
+      while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('script,style,.nav,.dock,.menu,.x1,dialog,.btn,.wa,.win,[hidden]')) continue; r.selectNodeContents(n); var pr = n.parentElement, ry = [].slice.call(r.getClientRects()), po = pr.closest('.wrk,.sls') ? 90 : pr.closest('h2') ? 50 : 0;
         /* posuvné texty: klidné místo se protáhne o jejich dráhu */
         ry.forEach(function (b) { o.push(po ? { left: b.left, top: b.top - po, width: b.width, height: b.height + 2 * po } : b); }); }
       c.width = Math.ceil(W / q); c.height = Math.ceil(B / q); x.fillRect(0, 0, c.width, c.height); x.scale(c.width / W, c.height / B); x.fillStyle = 'rgba(255,255,255,.26)';
@@ -100,11 +72,10 @@
       if (W !== w0 || C !== h0 || cv._s !== sc) { w0 = W; h0 = C; cv._s = sc; cv.width = Math.round(W * D); cv.height = Math.round(C * D); cv.style.height = C + 'px'; }
       cv.style.transform = 'translateY(' + y + 'px)';
       g.draw({ D: D, T: small.matches ? 560 : Math.max(W, 1000), Z: im.height / im.width, X: S.x, U: S.uhel, Y: y, R: scrollY - y, W: W, H: H, P: S.sila * (small.matches ? .7 : 1), B: vyska });
-      kresli.forEach(function (f) { f(); });
     }
     /* když zařízení nestíhá, ubere se rozlišení; když nestíhá ani pak, slunce se už nevrátí */
     var tl, last = 0;
-    function krok() { var n = performance.now(); if (last && n - last > 34) slow++; last = n; if (slow > 24) { slow = 0; if (sc > .6) sc = .6; else { tl.kill(); gsap.to(cv, { opacity: 0, duration: .8, onComplete: function () { box.remove(); S.sila = 0; kresli.forEach(function (f) { f(); }); } }); return; } } draw(); }
+    function krok() { var n = performance.now(); if (last && n - last > 34) slow++; last = n; if (slow > 24) { slow = 0; if (sc > .6) sc = .6; else { tl.kill(); gsap.to(cv, { opacity: 0, duration: .8, onComplete: function () { box.remove(); S.sila = 0; } }); return; } } draw(); }
     function pruchod() {
       if (d.hidden || d.querySelector('dialog[open]')) return void gsap.delayedCall(4, pruchod);
       var zl = Math.random() < .5, a = gsap.utils.random(.35, .75); last = 0; cv.style.display = 'block';
@@ -116,23 +87,6 @@
         .to(S, { sila: .72, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 3.2)
         .to(S, { sila: 0, duration: 2.6, ease: 'sine.inOut' }, 6.4);
     }
-    gsap.delayedCall(tesat ? 1.1 : .5, pruchod);
-  }
-
-  function napis(el, nm, uvod) {
-    var cv = d.createElement('canvas'), st = { c: uvod && !tesat ? 1 : 0 }, on = false, hra = null; cv.setAttribute('aria-hidden', 'true');
-    var g = start(cv, FN, [{ n: 'N', im: nm }]); if (!g) { if (uvod) d.documentElement.classList.remove('rez'); return; }
-    el.appendChild(cv); el.classList.add('zive');
-    function draw() {
-      var D = Math.min(devicePixelRatio || 1, 2), w = Math.round(el.clientWidth * D), h = Math.round(el.clientHeight * D); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      g.draw({ D: D, Z: nm.height / nm.width, C: st.c, X: S.x, U: 2.2 + (S.uhel - 2.2) * .6 * S.sila, P: S.sila }); if (!g.ok()) el.classList.remove('zive');
-    }
-    if (st.c) draw();
-    kresli.push(function () { if (on && st.c >= 1) draw(); });
-    new IntersectionObserver(function (e) {
-      on = e[e.length - 1].isIntersecting; if (!on) return;
-      if (st.c < 1 && !hra) { hra = gsap.to(st, { c: 1, duration: uvod ? 2.3 : 2.6, ease: 'power1.inOut', onUpdate: draw }); if (uvod) try { sessionStorage.setItem('ryto', '1'); } catch (x) { } } else if (st.c >= 1) draw();
-    }, { threshold: .25 }).observe(el);
-    addEventListener('resize', function () { if (st.c > 0) draw(); });
+    gsap.delayedCall(.5, pruchod);
   }
 })();
