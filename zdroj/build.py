@@ -275,8 +275,53 @@ def zlom(napis):
             + f'<b class="cely"><span>{napis}</span></b>' + sv(' class="prask"', f'<path class="s" d="{d}"/><path class="z" d="{d}"/>') + "</div>")
 
 
+# ------------------------------------------------------------------ pět návrhů úvodu
+NAZVY = ["Práce přes celou obrazovku", "Rozcestník", "Koláž", "Věta s fotkou", "Čistá břidlice"]
+CTA = f'''<div class="cta"><a class="btn cream" href="#realizace">Prohlédnout práce{DOL}</a><a class="btn line" href="tel:{TEL}">{TEL_I}Zavolat</a></div>'''
+KDE = "Kamenné zdivo, obklady, schody a dlažby. Olomoucký kraj, Morava i celá republika."
+NAC = "Nacenění je zdarma a do 24 hodin se ozveme."
+
+
+def u1(_):
+    return f'''<section class="x1" id="uvod">{pic("virivka-kamenna-terasa", "100vw", alt="Kamenná terasa s vířivkou ve svahu", eager=True)}
+<div class="wrap xb"><h1>Stavíme z kamene, který vydrží</h1><div><p>{KDE} {NAC}</p>{CTA}</div>
+<p class="xn">Na fotce kamenná terasa s vířivkou</p></div></section>'''
+
+
+def u2(short):
+    t = "".join(f'<li{" class=on" if k == 0 else ""}><a href="/{x["slug"]}/">{pic(SHOTS[x["slug"]][0], "(max-width:920px) 50vw, 560px", alt="", eager=k < 2, pos=SHOTS[x["slug"]][1])}<span class="xt"><b>{x["title"]}</b><span>{short[x["slug"]]}</span></span>{ARR}</a></li>' for k, x in enumerate(SERVICES))
+    return f'''<section class="x2 wrap" id="uvod"><div class="xh"><h1>Co chcete z kamene postavit?</h1><div><p>Vyberte, co vás zajímá. {NAC}</p>{CTA}</div></div>
+<ul class="xs" id="sluzby">{t}</ul></section>'''
+
+
+def u3(_):
+    f = lambda k, c, t, s, p: f'<figure class="{c}"><div class="win">{pic(k, s, alt=t, eager=c == "ka", pos=p)}</div><figcaption>{t}</figcaption></figure>'
+    return f'''<section class="x3 wrap" id="uvod"><div class="xl"><h1>Kámen <br>na míru <br>vašemu domu</h1><p>{KDE} {NAC}</p>{CTA}</div>
+<div class="xk">{f("schody-terasovite", "ka", "Schody do zahrady", "(max-width:920px) 60vw, 480px", "50% 40%")}{f("obklad-naroz-detail", "kb", "Obklad podezdívky", "(max-width:920px) 36vw, 300px", "50% 50%")}{f("dlazba-piskovec-u-domu", "kc", "Dlažba u domu", "(max-width:920px) 36vw, 300px", "50% 50%")}</div></section>'''
+
+
+def u4(_):
+    W = (("zídku", "Zídka", "zidka-se-schody-zahrada", "50% 45%"), ("schody", "Schody", "schody-terasovite", "50% 42%"), ("terasu", "Terasa", "dlazba-polygonalni-terasa", "50% 60%"), ("krb", "Krb", "krb-obklad", "50% 55%"), ("plot", "Plot", "plot-kamenny-s-brankou", "62% 50%"))
+    sl = "".join(f'<span class="xw{" on" if k == 0 else ""}">{w[0]}</span>' for k, w in enumerate(W))
+    ph = "".join(f'<div class="xp{" on" if k == 0 else ""}">{pic(w[2], "(max-width:920px) 100vw, 52vw", alt="", eager=k == 0, pos=w[3])}</div>' for k, w in enumerate(W))
+    bt = "".join(f'<button type="button" aria-pressed="{"true" if k == 0 else "false"}">{w[1]}<i></i></button>' for k, w in enumerate(W))
+    return f'''<section class="x4" id="uvod"><div class="xl"><h1><span class="vh">Z kamene vám postavíme zídku, schody, terasu, krb i plot</span><span aria-hidden="true">Z kamene vám postavíme <span class="xr">{sl}</span></span></h1><p>Olomoucký kraj, Morava i celá republika. {NAC}</p>{CTA}</div>
+<div class="xf">{ph}<div class="xo" role="group" aria-label="Ukázky podle druhu práce">{bt}</div></div></section>'''
+
+
+def u5(_):
+    T = (("plot-kamenny-s-brankou", "Zídky a ploty", "zidky"), ("obklad-fasada-drevo", "Obklady", "obklady"), ("schody-terasovite", "Schody", "schody"), ("dlazba-polygonalni-detail", "Dlažby", "dlazby"), ("ohniste-v-zahrade", "Zahrady", "zahrady"), ("krb-obklad", "Krby", "interier"))
+    ids = {f["id"] for f in FILTERS}
+    t = "".join(f'<li><a href="/fotogalerie/#{i if i in ids else "vse"}"><span class="win">{pic(k, "(max-width:920px) 40vw, 220px", alt="", eager=n < 3)}</span>{l}</a></li>' for n, (k, l, i) in enumerate(T))
+    return f'''<section class="x5 wrap" id="uvod"><h1>Kámen skládáme ručně</h1><div class="xm"><p>{KDE}<br>{NAC}</p>{CTA}</div>
+<ul class="xg" aria-label="Realizace podle druhu práce">{t}</ul></section>'''
+
+
+UVOD = [u1, u2, u3, u4, u5]
+
+
 # ------------------------------------------------------------------ úvodní stránka
-def home():
+def home(v=0):
     cnt = {f["id"]: sum(f["id"] in p["tags"] for p in PHOTOS.values()) for f in FILTERS}
     chips = "".join(f'<li><a href="/fotogalerie/#{f["id"]}">{f["label"]} <span>{cnt[f["id"]]}</span></a></li>' for f in FILTERS if f["id"] != "vse")
     m = "(max-width:760px) calc(100vw - 40px), "
@@ -296,15 +341,17 @@ def home():
     hs = "100vw"
     det = (("obklad-detail-vrstveni", "Vrstvený obklad", 34), ("dlazba-polygonalni-detail", "Polygonální dlažba", 46), ("obklad-textura-zlata", "Obklad fasády", 30), ("uvod", "Schody a suchá zídka", 58), ("obklad-textura", "Obklad podezdívky", 34))
     detail = "".join(f'<figure style="--w:{w}">{pic(k, f"(max-width:760px) 78vw, {w}vw", pos="50% 80%" if k == "uvod" else None)}<figcaption>{t}</figcaption></figure>' for k, t, w in det)
-    body = f'''
-<section class="hero wrap" id="uvod"><div class="rytina prvni">{napis("(max-width:760px) 100vw, 1400px", alt="Kamstav, kamenné stavby Hošek", eager=True)}</div>
+    hero0 = f'''<section class="hero wrap" id="uvod"><div class="rytina prvni">{napis("(max-width:760px) 100vw, 1400px", alt="Kamstav, kamenné stavby Hošek", eager=True)}</div>
 <div class="hi"><h1>Kamenné zdivo, obklady, schody a dlažby z přírodního kamene</h1>
 <div><p>Stavíme v Olomouckém kraji, na Moravě i po celé republice. Nacenění je zdarma a do 24 hodin se ozveme.</p>
 <div class="cta"><a class="btn cream" href="#realizace">Prohlédnout práce{DOL}</a><a class="btn line" href="tel:{TEL}">{TEL_I}Zavolat</a></div></div></div>
-<figure class="stg">{pic("uvod", hs, alt="Kamenný chodník, schody a suchá zídka před domem", eager=True, msrc="uvod-m", par=True)}</figure></section>
+<figure class="stg">{pic("uvod", hs, alt="Kamenný chodník, schody a suchá zídka před domem", eager=True, msrc="uvod-m", par=True)}</figure></section>'''
+    sluzby = f'''<section class="wrap sec" id="sluzby"><div class="hd row"><h2>Co pro vás postavíme</h2><p>Kamenické práce na míru, od jedné zídky po kompletní úpravu okolí domu.</p></div>
+<div class="svc"><ul class="rows">{rows}</ul><div class="win pane" aria-hidden="true">{pane}</div></div></section>'''
+    body = f'''
+@@HERO@@
 
-<section class="wrap sec" id="sluzby"><div class="hd row"><h2>Co pro vás postavíme</h2><p>Kamenické práce na míru, od jedné zídky po kompletní úpravu okolí domu.</p></div>
-<div class="svc"><ul class="rows">{rows}</ul><div class="win pane" aria-hidden="true">{pane}</div></div></section>
+@@SLUZBY@@
 
 <section class="wrap sec" id="realizace"><div class="hd row"><h2>Naše realizace</h2><p>Zahrady, domy i interiéry. Každou fotku si můžete zvětšit.</p></div>
 <div class="work">{work}</div>
@@ -322,6 +369,13 @@ def home():
 <section class="wrap"><ol class="steps">{steps}</ol></section>
 @@PANEL@@
 <section class="wrap sec dv" id="faq"><div class="dh"><h2>Na co se často ptáte</h2><p>Nenašli jste odpověď? <a class="in" href="@@WA@@" target="_blank" rel="noopener">Napište nám na WhatsApp</a>.</p></div>{faq(FAQ, "dotazy")}</section>'''
+    if v:
+        if v == 1: body = body.replace(shot("virivka-kamenna-terasa", m + "690px", "w6", "50% 46%"), shot("dlazba-terasa-drevnik", m + "690px", "w6", "50% 60%"))
+        body = body.replace("@@HERO@@", UVOD[v - 1](short)).replace("@@SLUZBY@@", "" if v == 2 else sluzby)
+        h = page(f"/navrh-{v}/", f"Návrh {v}: {NAZVY[v - 1]} | Kamstav", "Návrh úvodní stránky Kamstav.", body, noindex=True, panel=False, cls=f"home n{v}")
+        h = re.sub(r'<div class="wrap"><div class="rytina" aria-hidden="true">.*?</div></div></footer>', '</footer>', h, flags=re.S)
+        return h.replace('href="/#', 'href="#').replace('href="/"', f'href="/navrh-{v}/"')
+    body = body.replace("@@HERO@@", hero0).replace("@@SLUZBY@@", sluzby)
     return page("/", "Kamenné zdivo, obklady, dlažby a schody | Kamstav Olomoucko",
                 "Stavíme kamenné zídky, obklady, dlažby a schody z přírodního kamene. Olomoucký kraj, Morava i celá ČR. Prohlédněte si práce, nacenění je zdarma.",
                 body, ld=[faq_ld(FAQ)], panel=False, cls="home")
@@ -457,6 +511,7 @@ for _f in ("vercel.json", ".htaccess"):
 PAGES = [("/", home())] + [("/%s/" % s["slug"], service(s)) for s in SERVICES] + [("/fotogalerie/", gallery())] + [("/pruvodce/%s/" % g["slug"], guide(g)) for g in GUIDES]
 for p, h in PAGES: write(p.strip("/") + "/index.html" if p != "/" else "index.html", h)
 write("404.html", e404())
+for v in range(1, 6): write(f"navrh-{v}/index.html", home(v))
 imgs = "".join(f"<image:image><image:loc>{B}/img/{p}-{SIZES[p]['sizes'][-1]}.webp</image:loc></image:image>" for p in ORDER)
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
       + "\n".join(f"<url><loc>{B}{p}</loc><lastmod>{TODAY}</lastmod>{imgs if p == '/fotogalerie/' else ''}</url>" for p, _ in PAGES) + "\n</urlset>\n")
