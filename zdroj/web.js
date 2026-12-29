@@ -70,7 +70,7 @@
 
   /* kamera v úvodu, hned jak je stránka načtená; slunce až když se návštěvník pohne */
   var pridej = function (u) { var j = d.createElement('script'); j.src = u; d.head.appendChild(j); };
-  if ($('.kam') && window.gsap) { var kam = function () { (window.requestIdleCallback || setTimeout)(function () { pridej('/assets/@@KAMERA@@'); }); }; if (d.readyState === 'complete') kam(); else addEventListener('load', kam); }
+  if ($('.kam') && window.gsap) { var kam = function () { setTimeout(function () { pridej('/assets/@@KAMERA@@'); }, 60); }; if (d.readyState === 'complete') kam(); else addEventListener('load', kam); }
   if (!calm && window.gsap && !(navigator.connection && navigator.connection.saveData)) {
     var ev = ['scroll', 'pointermove', 'touchstart', 'keydown'], svit = function () {
       ev.forEach(function (n) { removeEventListener(n, svit); }); if (d._svit) return; d._svit = 1; pridej('/assets/@@SLUNCE@@');
