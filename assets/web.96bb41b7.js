@@ -93,7 +93,7 @@
   /* slunce a vytesaný nápis: na úvodu hned po načtení, jinde až se návštěvník pohne */
   if (!calm && window.gsap && !(navigator.connection && navigator.connection.saveData)) {
     var ev = ['scroll', 'pointermove', 'touchstart', 'keydown'], svit = function () {
-      ev.forEach(function (n) { removeEventListener(n, svit); }); if (d._svit) return; d._svit = 1; var j = d.createElement('script'); j.src = '/assets/slunce.bad075a5.js'; d.head.appendChild(j);
+      ev.forEach(function (n) { removeEventListener(n, svit); }); if (d._svit) return; d._svit = 1; var j = d.createElement('script'); j.src = '/assets/slunce.4d660239.js'; d.head.appendChild(j);
     }; ev.forEach(function (n) { addEventListener(n, svit, { passive: true }); });
     if (root.classList.contains('rez')) { if (d.readyState === 'complete') svit(); else addEventListener('load', svit); }
   } else root.classList.remove('rez');
