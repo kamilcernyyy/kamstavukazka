@@ -39,6 +39,8 @@
       pn.forEach(function (p) { p.classList.remove('byl'); }); o.classList.remove('on'); o.classList.add('byl'); n.classList.add('on');
       if (window.gsap && !calm) { gsap.killTweensOf(pn); gsap.set(o, { clearProps: 'clipPath' }); gsap.fromTo(n, { clipPath: 'polygon(0% 100%,34% 100%,68% 100%,100% 100%,100% 100%,0% 100%)' }, { clipPath: 'polygon(0% -6%,34% -2%,68% -9%,100% -3%,100% 100%,0% 100%)', duration: .75, ease: 'power3.out', clearProps: 'clipPath' }); gsap.fromTo($('img', n), { scale: 1.12 }, { scale: 1, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }); }
     }
+    /* fotka služby se při přechodu rozroste do úvodu podstránky */
+    a.addEventListener('click', function () { on(); var f = innerWidth > 920 ? $('.pane') : $('.th', a); if (f) f.style.viewTransitionName = 'foto'; });
     a.addEventListener('pointerenter', on); a.addEventListener('focus', on);
   });
 
@@ -91,7 +93,7 @@
   /* slunce a vytesaný nápis: na úvodu hned po načtení, jinde až se návštěvník pohne */
   if (!calm && window.gsap && !(navigator.connection && navigator.connection.saveData)) {
     var ev = ['scroll', 'pointermove', 'touchstart', 'keydown'], svit = function () {
-      ev.forEach(function (n) { removeEventListener(n, svit); }); if (d._svit) return; d._svit = 1; var j = d.createElement('script'); j.src = '/assets/slunce.7ac8eee0.js'; d.head.appendChild(j);
+      ev.forEach(function (n) { removeEventListener(n, svit); }); if (d._svit) return; d._svit = 1; var j = d.createElement('script'); j.src = '/assets/slunce.bad075a5.js'; d.head.appendChild(j);
     }; ev.forEach(function (n) { addEventListener(n, svit, { passive: true }); });
     if (root.classList.contains('rez')) { if (d.readyState === 'complete') svit(); else addEventListener('load', svit); }
   } else root.classList.remove('rez');
@@ -112,12 +114,34 @@
   if (!calm && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
     var hero = $('[data-par]'), zl = $('.zl');
-    if (hero) gsap.fromTo(hero, { yPercent: -3, scale: 1.09 }, { yPercent: 3, ease: 'none', scrollTrigger: { trigger: hero.closest('.win'), start: 'top bottom', end: 'bottom top', scrub: true } });
+    /* úvodní fotka se při scrollu rozevře přes celou šířku */
+    if (hero) {
+      var stg = hero.closest('.stg'), okraj = function () { return innerWidth <= 760 ? 10 : innerWidth <= 920 ? 28 : Math.max(40, (innerWidth - 1400) / 2); };
+      gsap.fromTo(hero, { yPercent: -3, scale: 1.09 }, { yPercent: 3, ease: 'none', scrollTrigger: { trigger: stg, start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo(stg, { clipPath: function () { return 'inset(0px ' + okraj() + 'px round 6px)'; } }, { clipPath: 'inset(0px 0px round 0px)', ease: 'none', scrollTrigger: { trigger: stg, start: function () { return 'top ' + Math.round(Math.min(stg.getBoundingClientRect().top + scrollY, innerHeight)) + 'px'; }, end: 'top 6%', scrub: true, invalidateOnRefresh: true } });
+    }
     if (zl) zlom(zl);
+    /* realizace mají hloubku: každá fotka jede trochu jinak rychle; pás detailů projíždí do strany */
+    var mm = gsap.matchMedia();
+    mm.add('(min-width:921px)', function () {
+      [['.w1', 0], ['.w2', 90], ['.w3', 36], ['.w4', -20], ['.w5', 70], ['.w6', -30]].forEach(function (a) {
+        var e = $(a[0]); if (e && a[1]) gsap.fromTo(e, { y: a[1] }, { y: -a[1], ease: 'none', scrollTrigger: { trigger: e, start: 'clamp(top bottom)', end: 'bottom top', scrub: .4 } });
+      });
+      var pas = $('.pas'), pt = $('.pt');
+      if (pas) {
+        root.classList.add('veden');
+        gsap.fromTo(pt, { x: function () { return innerWidth * .1; } }, { x: function () { return innerWidth - pt.scrollWidth; }, ease: 'none', scrollTrigger: { trigger: pas, start: 'top bottom', end: 'bottom top', scrub: .5, invalidateOnRefresh: true } });
+        return function () { root.classList.remove('veden'); };
+      }
+    });
     var below = function (e) { return e.getBoundingClientRect().top > innerHeight * .92; };
     var wins = $$('main .shot .win, .rows .th, .wp').filter(below);
     if (wins.length) gsap.set(wins, { clipPath: 'inset(9% 5% 9% 5% round 6px)' });
     if (wins.length) ScrollTrigger.batch(wins, { start: 'top 92%', once: true, onEnter: function (b) { gsap.to(b, { clipPath: 'inset(0% 0% -1% 0% round 6px)', duration: 1.1, ease: 'power3.out', stagger: .12, clearProps: 'clipPath' }); } });
+    /* velké nadpisy se vysunou, jen když jsou ještě pod okrajem obrazovky */
+    $$('.hd h2, h2.hd, .dh h2, .wat h2, .end h2').filter(below).forEach(function (h) {
+      gsap.fromTo(h, { clipPath: 'inset(-12% -2% 100% -2%)', y: 46 }, { clipPath: 'inset(-12% -2% -12% -2%)', y: 0, duration: 1, ease: 'power3.out', clearProps: 'clipPath,transform', scrollTrigger: { trigger: h, start: 'top 94%', once: true } });
+    });
     $$('.steps, .pts').filter(below).forEach(function (l) {
       var li = $$('li', l); gsap.set(li, { '--rys': 0 });
       ScrollTrigger.create({ trigger: l, start: 'top 84%', once: true, onEnter: function () { gsap.to(li, { '--rys': 1, duration: 1.3, ease: 'power2.inOut', stagger: .22 }); } });

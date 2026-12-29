@@ -87,7 +87,9 @@
     /* mapa textů: za písmem slunce zeslábne, aby šlo pořád dobře číst */
     function klid() {
       var q = 12, W = d.documentElement.clientWidth, B = d.body.scrollHeight, c = d.createElement('canvas'), x = c.getContext('2d'), w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT), r = d.createRange(), n, o = [];
-      while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('script,style,.nav,.dock,.menu,dialog,.btn,.wa,.win,[hidden]')) continue; r.selectNodeContents(n); [].push.apply(o, r.getClientRects()); }
+      while ((n = w.nextNode())) { if (!n.data.trim() || n.parentElement.closest('script,style,.nav,.dock,.menu,dialog,.btn,.wa,.win,.lom,[hidden]')) continue; r.selectNodeContents(n); var pr = n.parentElement, ry = [].slice.call(r.getClientRects()), po = pr.closest('.work') ? 90 : pr.closest('h2') ? 50 : 0;
+        /* posuvné texty: klidné místo se protáhne o jejich dráhu */
+        ry.forEach(function (b) { o.push(po ? { left: b.left, top: b.top - po, width: b.width, height: b.height + 2 * po } : b); }); }
       c.width = Math.ceil(W / q); c.height = Math.ceil(B / q); x.fillRect(0, 0, c.width, c.height); x.scale(c.width / W, c.height / B); x.fillStyle = 'rgba(255,255,255,.26)';
       [70, 54, 40, 28, 18, 10].forEach(function (e) { x.beginPath(); o.forEach(function (b) { if (b.width > 2) x.roundRect ? x.roundRect(b.left - e, b.top + scrollY - e * .8, b.width + 2 * e, b.height + 1.6 * e, e) : x.rect(b.left - e, b.top + scrollY - e * .8, b.width + 2 * e, b.height + 1.6 * e); }); x.fill(); });
       vyska = B; return c;
@@ -104,7 +106,9 @@
     var tl, last = 0;
     function krok() { var n = performance.now(); if (last && n - last > 34) slow++; last = n; if (slow > 24) { slow = 0; if (sc > .6) sc = .6; else { tl.kill(); gsap.to(cv, { opacity: 0, duration: .8, onComplete: function () { box.remove(); S.sila = 0; kresli.forEach(function (f) { f(); }); } }); return; } } draw(); }
     function pruchod() {
-      if (d.hidden || d.querySelector('dialog[open]')) return void gsap.delayedCall(4, pruchod);
+      /* na světlém kameni není slunce vidět, tak se nekreslí */
+      var ve = [].some.call(d.querySelectorAll('.lom'), function (l) { var r = l.getBoundingClientRect(); return r.top < 0 && r.bottom > innerHeight; });
+      if (d.hidden || ve || d.querySelector('dialog[open]')) return void gsap.delayedCall(ve ? 1.5 : 4, pruchod);
       var zl = Math.random() < .5, a = gsap.utils.random(.35, .75); last = 0; cv.style.display = 'block';
       S.x = zl ? -.3 : 1.25;
       tl = gsap.timeline({ onUpdate: krok, onComplete: function () { cv.style.display = 'none'; gsap.delayedCall(gsap.utils.random(7, 13), pruchod); } });
